@@ -15,6 +15,10 @@ export class WaveDirector {
   private nextSpawnAt = 0;
   private waveIndex = 0;
 
+  start(time: number): void {
+    this.nextSpawnAt = time + 900;
+  }
+
   shouldSpawn(time: number): boolean {
     return time >= this.nextSpawnAt;
   }
