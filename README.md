@@ -16,6 +16,8 @@ BATS.EXE brings back the spirit of formation-based arcade shooters: enemy waves,
 - Victory and Game Over results, final score, best-score persistence and clean restart.
 
 The duration is a playtesting target. Exact wave counts, stage themes and bonus-round placement remain to be designed.
+- Spacecraft-cockpit title screen with one interactive `NEW GAME` control and an original 2D wormhole/warp launch animation.
+- Animated `STAGE X` → `READY?` → `GO!` introductions before each stage.
 
 ## Testing URL
 
@@ -31,7 +33,7 @@ The original DOS game is a creative and gameplay reference only. This project do
 
 ### Implemented in the prototype
 - Portrait-first, responsive game canvas.
-- Retro title screen with animated starfield and New Game transition.
+- Initial retro title screen with animated starfield and New Game transition (to be evolved into the v1.0 cockpit presentation).
 - Player spacecraft with keyboard and virtual joystick movement.
 - Dedicated hold-to-fire control on touch devices; Space-key firing on desktop.
 - Procedurally drawn mutant bat enemies.
@@ -44,9 +46,10 @@ The original DOS game is a creative and gameplay reference only. This project do
 ### Planned for v1.0
 - Complete enemy roster, enemy projectiles and readable attack telegraphs.
 - Five coloured crystal pickups and weapon upgrades.
-- Authored waves and five-stage campaign with bonus rounds.
+- Authored waves and five-stage campaign with bonus rounds and `STAGE / READY? / GO!` introductions.
 - Final multi-phase boss.
 - Victory/results flow, best-score persistence and complete restart loop.
+- Cockpit-style title screen and original wormhole/warp launch animation.
 - Full-run functional QA, mobile device and PWA/offline validation.
 
 ## How to play
@@ -88,9 +91,10 @@ BATS.EXE is built as a browser-native game: no backend or account is required fo
 2. **M2 — Crystals and weapon progression.**
 3. **M3 — Five-stage campaign and bonus rounds.**
 4. **M4 — Final boss, victory and results.**
-5. **M5 — Functional QA and release gate:** validate a complete 10–15 minute run, mobile/desktop controls, PWA behaviour, build and deployment.
+5. **M5 — Title screen and launch cinematic:** cockpit-style start screen, one interactive `NEW GAME` control and original 2D wormhole/warp sequence.
+6. **M6 — Functional QA and release gate:** validate a complete 10–15 minute run, campaign/stage transitions, launch presentation, mobile/desktop controls, PWA behaviour, build and deployment.
 
-Version 2 begins only after v1.0 is functionally complete. Its focus will be visual and audio polish, richer animation/effects, presentation, accessibility and fine balancing.
+Version 2 begins only after v1.0 gameplay and presentation are complete. Its focus will be further visual/audio polish, richer animation/effects, accessibility and fine balancing.
 
 ## Getting started
 
