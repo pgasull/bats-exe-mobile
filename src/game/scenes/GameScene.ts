@@ -5,6 +5,7 @@ interface Enemy {
   sprite: Phaser.GameObjects.Container;
   age: number;
   baseX: number;
+  baseY: number;
   speed: number;
   phase: number;
 }
@@ -197,17 +198,38 @@ export class GameScene extends Phaser.Scene {
 
   private spawnEnemies(time: number): void {
     if (time < this.nextEnemyAt) return;
+
     const width = this.scale.width;
-    const x = Phaser.Math.Between(34, width - 34);
-    const enemy = this.createBatEnemy(x, -28);
-    this.enemies.push({
-      sprite: enemy,
-      age: 0,
-      baseX: x,
-      speed: Phaser.Math.Between(78, 112) + Math.min(this.score * 0.12, 45),
-      phase: Phaser.Math.FloatBetween(0, Math.PI * 2)
-    });
-    this.nextEnemyAt = time + Math.max(520, 1350 - this.score * 2);
+    const formationSize = this.score >= 900 ? 5 : 3;
+    const centerX = Phaser.Math.Between(
+      Math.min(110, width / 2),
+      Math.max(width - 110, width / 2)
+    );
+    const phase = Phaser.Math.FloatBetween(0, Math.PI * 2);
+    const speed = Phaser.Math.Between(82, 102) + Math.min(this.score * 0.08, 32);
+    const spacing = Math.min(43, (width - 72) / Math.max(formationSize - 1, 1));
+    const isVFormation = Math.floor(this.score / 500) % 2 === 0;
+
+    // Spawn a complete unit at once so the bats keep their formation while weaving.
+    for (let slot = 0; slot < formationSize; slot += 1) {
+      const column = slot - (formationSize - 1) / 2;
+      const x = Phaser.Math.Clamp(centerX + column * spacing, 30, width - 30);
+      const rowOffset = isVFormation
+        ? Math.abs(column) * 28
+        : (slot % 2) * 5;
+      const y = -28 - rowOffset;
+      const enemy = this.createBatEnemy(x, y);
+      this.enemies.push({
+        sprite: enemy,
+        age: 0,
+        baseX: x,
+        baseY: y,
+        speed: speed + Phaser.Math.Between(-5, 5),
+        phase
+      });
+    }
+
+    this.nextEnemyAt = time + Math.max(1500, 2850 - this.score * 1.4);
   }
 
   private fireShot(time: number): void {
@@ -255,9 +277,10 @@ export class GameScene extends Phaser.Scene {
     for (let index = this.enemies.length - 1; index >= 0; index -= 1) {
       const enemy = this.enemies[index];
       enemy.age += delta / 1000;
-      enemy.sprite.y += enemy.speed * delta / 1000;
-      enemy.sprite.x = enemy.baseX + Math.sin(enemy.age * 2.2 + enemy.phase) * 46;
-      enemy.sprite.rotation = Math.sin(enemy.age * 2.2 + enemy.phase) * 0.18;
+      const formationSway = Math.sin(enemy.age * 1.55 + enemy.phase);
+      enemy.sprite.y = enemy.baseY + enemy.age * enemy.speed;
+      enemy.sprite.x = enemy.baseX + formationSway * 64;
+      enemy.sprite.rotation = formationSway * 0.16;
       const distance = Phaser.Math.Distance.Between(
         this.ship.x, this.ship.y, enemy.sprite.x, enemy.sprite.y
       );
