@@ -91,7 +91,7 @@ Effects, stacking rules and durations must be balanced through playtesting. Make
 ## 5. Delivery roadmap
 
 ### v0.2 — First playable shooter
-**Goal:** replace the movement prototype with a complete, minimal combat loop.
+**Status: implemented.** The spacecraft, movement, continuous firing, basic mutant bat, formations, projectile hits, score, lives and restart loop are playable.
 
 - Replace the placeholder bat player with an original spacecraft.
 - Keep and improve the virtual joystick.
@@ -111,12 +111,7 @@ Effects, stacking rules and durations must be balanced through playtesting. Make
 - `npm run typecheck` and `npm run build` pass.
 
 ### v0.3 — Formations and enemy patterns
-- Data-driven wave definitions.
-- Formation movement and coordinated paths.
-- Dive, weave and attack patterns.
-- Multiple enemy variants.
-- Enemy projectile patterns and readable telegraphs.
-- Difficulty curve and stage completion.
+**Status: partially implemented.** Coordinated V-shaped and staggered formations with shared weaving movement are in place. The remaining scope is data-driven wave definitions, diving attacks, multiple enemy variants, enemy projectiles, readable telegraphs, difficulty curve and stage completion.
 
 ### v0.4 — Crystal and weapon system
 - Implement the five crystal effect families.
@@ -187,4 +182,4 @@ For each milestone:
 
 ## 8. Immediate next action
 
-Implement v0.2 as one cohesive vertical slice: spacecraft movement, manual continuous firing, one mutant bat enemy pattern, collisions, score and player lives. Use procedural placeholder graphics first, then validate the gameplay before expanding the enemy roster or adding crystals.
+Complete the architecture refactor without changing the validated gameplay: keep `GameScene` as an orchestrator and progressively extract player/enemy/projectile behaviour, input, HUD, collision and wave spawning into cohesive modules. Then complete v0.3 with distinct enemy behaviours, dive attacks and enemy projectiles before starting crystal upgrades.
