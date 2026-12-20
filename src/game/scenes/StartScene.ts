@@ -14,30 +14,22 @@ export class StartScene extends Phaser.Scene {
   create(): void {
     this.starting = false;
     const { width, height } = this.scale;
-    this.cameras.main.setBackgroundColor('#050713');
-
-    const background = this.add.graphics();
-    background.fillGradientStyle(0x11152b, 0x080d20, 0x030611, 0x050713, 1);
-    background.fillRect(0, 0, width, height);
-    background.lineStyle(1, 0x26385c, 0.35);
-    for (let y = 0; y < height; y += 34) background.lineBetween(0, y, width, y);
+    // The cockpit itself is CSS behind this transparent canvas.
+    this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
 
     for (let i = 0; i < 62; i += 1) {
-      const star = this.add.circle(Phaser.Math.Between(4, width - 4), Phaser.Math.Between(4, height - 4),
-        Phaser.Math.FloatBetween(0.45, 1.25), 0xb9d8ff, Phaser.Math.FloatBetween(0.18, 0.72));
-      this.tweens.add({ targets: star, alpha: { from: 0.16, to: 0.8 },
-        duration: Phaser.Math.Between(800, 1900), yoyo: true, repeat: -1,
-        delay: Phaser.Math.Between(0, 1000) });
+      const star = this.add.circle(Phaser.Math.Between(4, width - 4), Phaser.Math.Between(4, height - 4), Phaser.Math.FloatBetween(0.45, 1.25), 0xb9d8ff, Phaser.Math.FloatBetween(0.18, 0.72));
+      this.tweens.add({ targets: star, alpha: { from: 0.16, to: 0.8 }, duration: Phaser.Math.Between(800, 1900), yoyo: true, repeat: -1, delay: Phaser.Math.Between(0, 1000) });
     }
 
     const frame = this.add.graphics();
-    frame.lineStyle(2, 0x36557d, 0.9);
-    frame.strokeRoundedRect(12, 14, width - 24, height - 28, 18);
-    frame.lineStyle(1, 0x8b5cf6, 0.42);
-    frame.strokeRoundedRect(19, 21, width - 38, height - 42, 14);
+    frame.lineStyle(3, 0x36557d, 0.9);
+    frame.strokeRoundedRect(9, 10, width - 18, height - 20, 22);
+    frame.lineStyle(1, 0x8b5cf6, 0.48);
+    frame.strokeRoundedRect(17, 18, width - 34, height - 36, 17);
     frame.lineStyle(2, 0x38bdf8, 0.7);
-    frame.lineBetween(28, 52, 72, 52);
-    frame.lineBetween(width - 72, 52, width - 28, 52);
+    frame.lineBetween(27, 52, 72, 52);
+    frame.lineBetween(width - 72, 52, width - 27, 52);
 
     this.add.text(width / 2, height * 0.105, 'BATS.EXE', {
       fontFamily: 'monospace', fontSize: Math.min(46, width * 0.125), color: '#f4f2ff',
@@ -73,10 +65,9 @@ export class StartScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true });
     this.hitArea.on('pointerdown', this.beginGame, this);
 
-    this.addReadout(width / 2, height * 0.89, 'FLIGHT COMPUTER  •  BUILD 01.0', '#596d91');
-    this.addReadout(width / 2, height * 0.925, 'MOVE  ◈  FIRE  ◈  SURVIVE', '#53617f');
-    this.tweens.add({ targets: this.button, scale: { from: 1, to: 1.025 },
-      duration: 1050, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.addReadout(width / 2, height * 0.89, 'FLIGHT COMPUTER  •  BUILD 01.0', '#8ca1c3');
+    this.addReadout(width / 2, height * 0.925, 'MOVE  ◈  FIRE  ◈  SURVIVE', '#7b91b6');
+    this.tweens.add({ targets: this.button, scale: { from: 1, to: 1.025 }, duration: 1050, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
     this.input.keyboard?.on('keydown-SPACE', this.beginGame, this);
     this.input.keyboard?.on('keydown-ENTER', this.beginGame, this);
