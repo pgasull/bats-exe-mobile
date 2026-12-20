@@ -6,7 +6,16 @@ A mobile-first vertical arcade shoot-'em-up inspired by the classic DOS game *In
 
 BATS.EXE brings back the spirit of formation-based arcade shooters: enemy waves, recognisable attack patterns, weapon upgrades, mysterious crystals, bonus challenges and escalating stages. It is being built with its own code, visual identity, audio and level designs.
 
-> **Project status:** v0.3 — playable combat prototype. The core movement and shooting loop is playable; the full game is still under development.
+> **Project status:** playable combat prototype; v1.0 campaign is in development.
+
+## v1.0 target
+
+- **10–15 minutes** for a complete successful run.
+- **Five stages + one final boss**, with increasing difficulty.
+- Five crystal/weapon upgrade families and bonus-round moments.
+- Victory and Game Over results, final score, best-score persistence and clean restart.
+
+The duration is a playtesting target. Exact wave counts, stage themes and bonus-round placement remain to be designed.
 
 ## Testing URL
 
@@ -14,28 +23,31 @@ BATS.EXE brings back the spirit of formation-based arcade shooters: enemy waves,
 
 ## About
 
-Take control of a spacecraft and fight off waves of mutant space bats. Survive increasingly challenging formations, learn enemy movement patterns, collect powerful upgrades and work your way through structured stages.
+Take control of a spacecraft and fight off waves of mutant space bats. Survive increasingly challenging formations, learn enemy movement patterns, collect powerful upgrades and work your way through the five-stage campaign toward the final boss.
 
 The original DOS game is a creative and gameplay reference only. This project does not use its source code or original assets: all code, artwork, audio and stage content are created for BATS.EXE.
 
 ## Game features
 
-### Implemented
+### Implemented in the prototype
 - Portrait-first, responsive game canvas.
+- Retro title screen with animated starfield and New Game transition.
 - Player spacecraft with keyboard and virtual joystick movement.
 - Dedicated hold-to-fire control on touch devices; Space-key firing on desktop.
 - Procedurally drawn mutant bat enemies.
-- Coordinated enemy groups, including V-shaped and line formations.
+- Coordinated enemy groups, including V-shaped and line formations, plus diver behaviour.
 - Projectile combat, collisions, score and player lives.
 - Damage feedback, temporary invulnerability and restart flow.
+- Procedural audio feedback/music.
 - Progressive Web App configuration and GitHub Pages deployment workflow.
 
-### Planned
-- Distinct enemy types, dive attacks and enemy projectiles.
-- Coloured crystal pickups and weapon upgrades.
-- Structured waves, stages and difficulty progression.
-- Bonus rounds and multi-phase boss encounters.
-- Sound effects, music, visual polish and gameplay balancing.
+### Planned for v1.0
+- Complete enemy roster, enemy projectiles and readable attack telegraphs.
+- Five coloured crystal pickups and weapon upgrades.
+- Authored waves and five-stage campaign with bonus rounds.
+- Final multi-phase boss.
+- Victory/results flow, best-score persistence and complete restart loop.
+- Full-run functional QA, mobile device and PWA/offline validation.
 
 ## How to play
 
@@ -70,22 +82,15 @@ BATS.EXE is built as a browser-native game: no backend or account is required fo
 - **Progressively installable:** PWA configuration supports an installable experience; offline behaviour and device compatibility still need testing.
 - **Original implementation:** the classic game informs the gameplay direction, while implementation and creative assets remain original.
 
-## Current version
+## v1.0 roadmap
 
-**v0.3 — Playable combat prototype**
+1. **M1 — Combat foundations and enemy behaviours.**
+2. **M2 — Crystals and weapon progression.**
+3. **M3 — Five-stage campaign and bonus rounds.**
+4. **M4 — Final boss, victory and results.**
+5. **M5 — Functional QA and release gate:** validate a complete 10–15 minute run, mobile/desktop controls, PWA behaviour, build and deployment.
 
-The current milestone includes spacecraft movement, continuous firing, procedural enemies, coordinated formations, projectile collisions, scoring, player lives and restart behaviour.
-
-This is an early prototype, not a feature-complete recreation. Enemy variety, advanced attack patterns, pickups, weapon progression, stages, bonus rounds, bosses, audio and final balancing remain in development.
-
-## Roadmap
-
-1. **Combat foundations** — movement, shooting, formations, collisions and scoring. *(Playable prototype)*
-2. **Enemy roster** — distinct enemy behaviours, dive patterns and enemy projectiles.
-3. **Weapons and pickups** — coloured crystals, weapon modifiers and extra-life progression.
-4. **Stage system** — wave director, stage transitions, difficulty curve and bonus rounds.
-5. **Boss encounters** — multi-phase bosses and end-of-stage challenges.
-6. **Polish and release** — audio, visual effects, accessibility, balancing, performance and device testing.
+Version 2 begins only after v1.0 is functionally complete. Its focus will be visual and audio polish, richer animation/effects, presentation, accessibility and fine balancing.
 
 ## Getting started
 
@@ -133,9 +138,6 @@ src/
   style.css          Full-screen mobile layout
 public/
   icons/             PWA icons
-docs/
-  CONTEXT.md         Product and technical context
-  STRATEGY.md        Gameplay direction and delivery roadmap
 ```
 
 ## Design principles
@@ -144,7 +146,7 @@ docs/
 - Keep gameplay systems modular and data-driven as the enemy roster and stage logic grow.
 - Prioritise responsive mobile controls while retaining desktop keyboard support.
 - Prefer a small, maintainable browser-based architecture over unnecessary backend infrastructure.
-- Clearly distinguish implemented gameplay from planned features.
+- Clearly distinguish implemented prototype features from planned v1.0 scope.
 
 ## Project documentation
 
