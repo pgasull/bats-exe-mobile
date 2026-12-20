@@ -22,6 +22,7 @@ export class GameScene extends Phaser.Scene {
   private fireButton!: Phaser.GameObjects.Graphics;
   private fireLabel!: Phaser.GameObjects.Text;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
+  private wasd!: Record<string, Phaser.Input.Keyboard.Key>;
   private fireKey!: Phaser.Input.Keyboard.Key;
   private enemies: Enemy[] = [];
   private projectiles: Projectile[] = [];
@@ -47,6 +48,7 @@ export class GameScene extends Phaser.Scene {
     this.ship = this.createShip(width / 2, height - 190);
     this.joystick = new VirtualJoystick(this);
     this.cursors = this.input.keyboard!.createCursorKeys();
+    this.wasd = this.input.keyboard!.addKeys('W,A,S,D') as Record<string, Phaser.Input.Keyboard.Key>;
     this.fireKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
     this.createFireButton();
     this.input.on('pointerdown', this.handlePointerDown, this);
@@ -67,10 +69,10 @@ export class GameScene extends Phaser.Scene {
   update(time: number, delta: number): void {
     if (this.gameOver) return;
 
-    const keyboardX = Number(this.cursors.right.isDown || this.cursors.d.isDown)
-      - Number(this.cursors.left.isDown || this.cursors.a.isDown);
-    const keyboardY = Number(this.cursors.down.isDown || this.cursors.s.isDown)
-      - Number(this.cursors.up.isDown || this.cursors.w.isDown);
+    const keyboardX = Number(this.cursors.right.isDown || this.wasd.D.isDown)
+      - Number(this.cursors.left.isDown || this.wasd.A.isDown);
+    const keyboardY = Number(this.cursors.down.isDown || this.wasd.S.isDown)
+      - Number(this.cursors.up.isDown || this.wasd.W.isDown);
     const inputX = this.joystick.direction.x || keyboardX;
     const inputY = this.joystick.direction.y || keyboardY;
     const direction = new Phaser.Math.Vector2(inputX, inputY);
