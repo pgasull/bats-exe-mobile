@@ -10,7 +10,7 @@ BATS.EXE brings back the spirit of formation-based arcade shooters: enemy waves,
 
 ## Testing URL
 
-[https://polgasull.github.io/bats-exe-mobile/](https://polgasull.github.io/bats-exe-mobile/)
+[https://pgasull.github.io/bats-exe-mobile/](https://pgasull.github.io/bats-exe-mobile/)
 
 ## About
 
