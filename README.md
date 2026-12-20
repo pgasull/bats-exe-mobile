@@ -6,13 +6,15 @@ BATS.EXE aims to recreate the feel and core gameplay ideas of a classic formatio
 
 ## Project status
 
-**Prototype foundation (v0.1):**
+**Current status — v0.2 first playable combat prototype:**
 - Phaser 3, TypeScript and Vite.
 - Portrait-first responsive game canvas.
-- Multi-touch virtual joystick and desktop keyboard fallback.
+- Player spacecraft with keyboard and virtual joystick movement.
+- Hold-to-fire touch control and Space-key firing.
+- First mutant bat enemy, projectile hits, score, hull/lives and restart flow.
 - PWA setup and GitHub Pages deployment workflow.
 
-The current prototype is a movement experiment. Its temporary bat player and orb-collection loop are not part of the intended final gameplay and will be replaced.
+The current combat prototype uses procedural placeholder graphics. Enemy formations, crystal upgrades, stage progression and boss encounters remain planned.
 
 ## Game direction
 
