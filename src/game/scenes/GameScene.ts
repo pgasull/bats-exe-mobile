@@ -56,7 +56,7 @@ export class GameScene extends Phaser.Scene {
     this.input.on('pointerup', this.handlePointerUp, this);
     this.input.on('gameout', this.resetFire, this);
     this.scale.on('resize', this.handleResize, this);
-    this.waveDirector.scheduleNext(this.time.now + 900, this.score);
+    this.waveDirector.start(this.time.now);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.joystick.destroy();
