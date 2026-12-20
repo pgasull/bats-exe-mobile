@@ -3,6 +3,7 @@ import { VirtualJoystick } from '../../controls/VirtualJoystick';
 import { PlayerShip } from '../entities/PlayerShip';
 import { MutantBat } from '../entities/MutantBat';
 import { PlayerProjectile } from '../entities/Projectile';
+import { WaveDirector, type EnemyMovement } from '../systems/WaveDirector';
 
 interface Enemy {
   sprite: Phaser.GameObjects.Container;
@@ -11,6 +12,7 @@ interface Enemy {
   baseY: number;
   speed: number;
   phase: number;
+  movement: EnemyMovement;
 }
 
 export class GameScene extends Phaser.Scene {
@@ -24,6 +26,7 @@ export class GameScene extends Phaser.Scene {
   private wasd!: Record<string, Phaser.Input.Keyboard.Key>;
   private fireKey!: Phaser.Input.Keyboard.Key;
   private enemies: Enemy[] = [];
+  private readonly waveDirector = new WaveDirector();
   private projectiles: PlayerProjectile[] = [];
   private score = 0;
   private lives = 3;
@@ -32,7 +35,6 @@ export class GameScene extends Phaser.Scene {
   private gameOver = false;
   private invulnerableUntil = 0;
   private lastShotAt = 0;
-  private nextEnemyAt = 0;
   private readonly shipSpeed = 260;
   private readonly fireInterval = 190;
 
@@ -54,7 +56,7 @@ export class GameScene extends Phaser.Scene {
     this.input.on('pointerup', this.handlePointerUp, this);
     this.input.on('gameout', this.resetFire, this);
     this.scale.on('resize', this.handleResize, this);
-    this.nextEnemyAt = this.time.now + 900;
+    this.waveDirector.scheduleNext(this.time.now + 900, this.score);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.joystick.destroy();
@@ -145,39 +147,23 @@ export class GameScene extends Phaser.Scene {
   }
 
   private spawnEnemies(time: number): void {
-    if (time < this.nextEnemyAt) return;
+    if (!this.waveDirector.shouldSpawn(time)) return;
 
-    const width = this.scale.width;
-    const formationSize = this.score >= 900 ? 5 : 3;
-    const centerX = Phaser.Math.Between(
-      Math.min(110, width / 2),
-      Math.max(width - 110, width / 2)
-    );
-    const phase = Phaser.Math.FloatBetween(0, Math.PI * 2);
-    const speed = Phaser.Math.Between(82, 102) + Math.min(this.score * 0.08, 32);
-    const spacing = Math.min(43, (width - 72) / Math.max(formationSize - 1, 1));
-    const isVFormation = Math.floor(this.score / 500) % 2 === 0;
-
-    // Spawn a complete unit at once so the bats keep their formation while weaving.
-    for (let slot = 0; slot < formationSize; slot += 1) {
-      const column = slot - (formationSize - 1) / 2;
-      const x = Phaser.Math.Clamp(centerX + column * spacing, 30, width - 30);
-      const rowOffset = isVFormation
-        ? Math.abs(column) * 28
-        : (slot % 2) * 5;
-      const y = -28 - rowOffset;
-      const enemy = new MutantBat(this, x, y);
+    const formation = this.waveDirector.createFormation(this.score, this.scale.width);
+    for (const spawn of formation) {
+      const enemy = new MutantBat(this, spawn.x, spawn.y);
       this.enemies.push({
         sprite: enemy,
         age: 0,
-        baseX: x,
-        baseY: y,
-        speed: speed + Phaser.Math.Between(-5, 5),
-        phase
+        baseX: spawn.x,
+        baseY: spawn.y,
+        speed: spawn.speed,
+        phase: spawn.phase,
+        movement: spawn.movement
       });
     }
 
-    this.nextEnemyAt = time + Math.max(1500, 2850 - this.score * 1.4);
+    this.waveDirector.scheduleNext(time, this.score);
   }
 
   private fireShot(time: number): void {
@@ -225,9 +211,20 @@ export class GameScene extends Phaser.Scene {
       const enemy = this.enemies[index];
       enemy.age += delta / 1000;
       const formationSway = Math.sin(enemy.age * 1.55 + enemy.phase);
-      enemy.sprite.y = enemy.baseY + enemy.age * enemy.speed;
-      enemy.sprite.x = enemy.baseX + formationSway * 64;
-      enemy.sprite.rotation = formationSway * 0.16;
+      if (enemy.movement === 'diver') {
+        const tracking = Math.min(enemy.age * 0.55, 0.7);
+        enemy.sprite.x = enemy.baseX
+          + formationSway * 42
+          + (this.ship.x - enemy.baseX) * tracking;
+        enemy.sprite.y = enemy.baseY
+          + enemy.age * enemy.speed
+          + enemy.age * enemy.age * 48;
+        enemy.sprite.rotation = Phaser.Math.Clamp(formationSway * 0.2, -0.3, 0.3);
+      } else {
+        enemy.sprite.y = enemy.baseY + enemy.age * enemy.speed;
+        enemy.sprite.x = enemy.baseX + formationSway * 64;
+        enemy.sprite.rotation = formationSway * 0.16;
+      }
       const distance = Phaser.Math.Distance.Between(
         this.ship.x, this.ship.y, enemy.sprite.x, enemy.sprite.y
       );
