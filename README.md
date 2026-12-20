@@ -1,52 +1,107 @@
 # BATS.EXE
 
-A mobile-first vertical arcade shooter inspired by the classic DOS game *Invasion of the Mutant Space Bats of Doom*.
+**The mutant bats are back.**
 
-BATS.EXE aims to recreate the feel and core gameplay ideas of a classic formation-based shooter—enemy waves, distinctive attack patterns, weapon upgrades, crystals, bonus challenges and escalating stages—while building its own identity, code, art, audio and level designs.
+A mobile-first vertical arcade shoot-'em-up inspired by the classic DOS game *Invasion of the Mutant Space Bats of Doom*.
 
-## Project status
+BATS.EXE brings back the spirit of formation-based arcade shooters: enemy waves, recognisable attack patterns, weapon upgrades, mysterious crystals, bonus challenges and escalating stages. It is being built with its own code, visual identity, audio and level designs.
 
-**Current status — v0.3 playable combat prototype:**
-- Phaser 3, TypeScript and Vite.
-- Portrait-first responsive game canvas.
+> **Project status:** v0.3 — playable combat prototype. The core movement and shooting loop is playable; the full game is still under development.
+
+## About
+
+Take control of a spacecraft and fight off waves of mutant space bats. Survive increasingly challenging formations, learn enemy movement patterns, collect powerful upgrades and work your way through structured stages.
+
+The original DOS game is a creative and gameplay reference only. This project does not use its source code or original assets: all code, artwork, audio and stage content are created for BATS.EXE.
+
+## Game features
+
+### Implemented
+- Portrait-first, responsive game canvas.
 - Player spacecraft with keyboard and virtual joystick movement.
-- Hold-to-fire touch control and Space-key firing.
+- Dedicated hold-to-fire control on touch devices; Space-key firing on desktop.
 - Procedurally drawn mutant bat enemies.
-- Coordinated enemy groups, including V-shaped and line formations, with shared weaving movement.
-- Projectile combat, score, hull/lives, damage feedback and restart flow.
-- PWA setup and GitHub Pages deployment workflow.
+- Coordinated enemy groups, including V-shaped and line formations.
+- Projectile combat, collisions, score and player lives.
+- Damage feedback, temporary invulnerability and restart flow.
+- Progressive Web App configuration and GitHub Pages deployment workflow.
 
-The game is playable as an early combat prototype, but it is not feature-complete. Enemy variety and attacks, crystal pickups, weapon upgrades, stage progression, bonus rounds, bosses, audio, balancing and polish are still on the roadmap.
+### Planned
+- Distinct enemy types, dive attacks and enemy projectiles.
+- Coloured crystal pickups and weapon upgrades.
+- Structured waves, stages and difficulty progression.
+- Bonus rounds and multi-phase boss encounters.
+- Sound effects, music, visual polish and gameplay balancing.
 
-## Game direction
+## How to play
 
-- **Genre:** vertical scrolling / fixed-screen arcade shoot-'em-up.
-- **Player:** a spacecraft, positioned initially in the lower part of the playfield.
-- **Enemies:** mutant space bats arriving in formations and using recognisable movement and dive patterns.
-- **Combat:** continuous player-controlled firing; positioning and dodging remain essential.
-- **Progression:** structured waves and stages, new enemy behaviours, tougher encounters and bosses.
-- **Pickups:** coloured crystals that modify weapons or ship capabilities.
-- **Bonus stages:** optional score and accuracy challenges between regular stages.
-- **Mobile controls:** virtual joystick for movement plus a dedicated hold-to-fire button. Desktop keyboard support remains available.
+**Your objective:** move your spacecraft, keep firing, dodge incoming enemies and survive each wave.
 
-The original game is a creative and mechanical reference, not an asset or code source. We will create original visuals, sounds, names where needed, and stage content.
+| Device | Controls |
+|---|---|
+| Mobile / touch | Use the virtual joystick to move. Hold the fire button to shoot. |
+| Desktop | Move with **WASD** or the **arrow keys**. Hold **Space** to shoot. |
 
-## Technology
+Movement and firing support simultaneous touch input, so you can steer and shoot at the same time.
 
-- Phaser 3.90
-- TypeScript 5.9
-- Vite 7
-- PWA via vite-plugin-pwa
-- Node.js 22 (see `.nvmrc`)
+## Technology stack
 
-## Development
+BATS.EXE is built as a browser-native game: no backend or account is required for the gameplay prototype. The stack is deliberately lightweight and supports fast iteration, mobile delivery and static hosting.
+
+| Technology | Role | Why it was chosen |
+|---|---|---|
+| **Phaser 3.90** | 2D game engine | Provides the game loop, rendering, scenes, input handling and arcade-oriented game primitives without building an engine from scratch. |
+| **TypeScript 5.9** | Application language | Static typing makes gameplay systems safer to evolve as enemies, weapons and stage logic become more complex. |
+| **Vite 7** | Development server and bundler | Fast startup and hot-module replacement make the gameplay iteration loop quick; production builds are optimised for the browser. |
+| **vite-plugin-pwa** | PWA tooling | Generates the web app manifest and service worker integration, laying the groundwork for an installable, app-like mobile experience and offline support. |
+| **Node.js 22** | Development runtime | Provides a consistent runtime for local development and automated builds. |
+| **GitHub Actions** | CI and deployment automation | Runs the repository's deployment workflow on pushes to `main`, keeping publishing repeatable. |
+| **GitHub Pages** | Static hosting | Hosts the built game without operating a server or maintaining game-backend infrastructure. |
+
+### Technical approach
+
+- **Mobile-first:** portrait orientation and touch controls are primary; keyboard controls remain available for desktop.
+- **Browser-native:** the game runs in the browser and is distributed as static assets.
+- **No game backend:** the current gameplay prototype does not require a server, database or user account.
+- **Progressively installable:** PWA configuration supports an installable experience; offline behaviour and device compatibility still need testing.
+- **Original implementation:** the classic game informs the gameplay direction, while implementation and creative assets remain original.
+
+## Current version
+
+**v0.3 — Playable combat prototype**
+
+The current milestone includes spacecraft movement, continuous firing, procedural enemies, coordinated formations, projectile collisions, scoring, player lives and restart behaviour.
+
+This is an early prototype, not a feature-complete recreation. Enemy variety, advanced attack patterns, pickups, weapon progression, stages, bonus rounds, bosses, audio and final balancing remain in development.
+
+## Roadmap
+
+1. **Combat foundations** — movement, shooting, formations, collisions and scoring. *(Playable prototype)*
+2. **Enemy roster** — distinct enemy behaviours, dive patterns and enemy projectiles.
+3. **Weapons and pickups** — coloured crystals, weapon modifiers and extra-life progression.
+4. **Stage system** — wave director, stage transitions, difficulty curve and bonus rounds.
+5. **Boss encounters** — multi-phase bosses and end-of-stage challenges.
+6. **Polish and release** — audio, visual effects, accessibility, balancing, performance and device testing.
+
+## Getting started
+
+### Requirements
+
+- Node.js 22 recommended.
+- npm.
+
+### Install and run locally
 
 ```bash
+git clone https://github.com/pgasull/bats-exe-mobile.git
+cd bats-exe-mobile
 npm install
 npm run dev
 ```
 
-## Quality checks
+Vite will print the local development URL in the terminal.
+
+### Quality checks
 
 ```bash
 npm run typecheck
@@ -56,16 +111,11 @@ npm run preview
 
 ## Deployment
 
-Every push to `main` triggers the GitHub Actions workflow in
-`.github/workflows/deploy.yml`.
+The repository includes a GitHub Actions workflow at `.github/workflows/deploy.yml` to build and publish the `dist` directory when changes are pushed to `main`.
 
-In repository settings, set **Pages → Build and deployment → Source**
-to **GitHub Actions**. The workflow publishes the generated `dist` directory.
+To enable deployment, configure **Settings → Pages → Build and deployment → Source → GitHub Actions** in the repository.
 
-## Controls
-
-- **Touch:** use the virtual joystick to move and hold the on-screen fire button to shoot. Movement and firing support simultaneous touch input.
-- **Desktop:** use the arrow keys or WASD to move; hold Space to fire.
+The Vite configuration uses the `/bats-exe-mobile/` base path for GitHub Pages hosting.
 
 ## Project structure
 
@@ -84,22 +134,19 @@ docs/
   STRATEGY.md        Gameplay direction and delivery roadmap
 ```
 
-## Roadmap
-
-1. **Combat foundations:** player movement, shooting, enemy formations, collisions and scoring. *(In progress)*
-2. **Enemy roster:** distinct enemy types, movement patterns and enemy projectiles.
-3. **Weapons and pickups:** coloured crystals, weapon modifiers and extra-life progression.
-4. **Stage system:** wave director, stage transitions, difficulty curve and bonus rounds.
-5. **Boss encounters:** multi-phase bosses and end-of-stage challenges.
-6. **Polish and release:** audio, visual effects, accessibility, balancing, performance and device testing.
-
-## Project principles
+## Design principles
 
 - Build original code, graphics, audio and level designs; use the classic game as a gameplay reference only.
 - Keep gameplay systems modular and data-driven as the enemy roster and stage logic grow.
 - Prioritise responsive mobile controls while retaining desktop keyboard support.
+- Prefer a small, maintainable browser-based architecture over unnecessary backend infrastructure.
+- Clearly distinguish implemented gameplay from planned features.
 
-## Product and delivery documents
+## Project documentation
 
 - [Project context](CONTEXT.md)
 - [Gameplay strategy and roadmap](STRATEGY.md)
+
+---
+
+BATS.EXE is an independent fan-inspired project. It is not affiliated with or endorsed by the creators or rights holders of the original game.
