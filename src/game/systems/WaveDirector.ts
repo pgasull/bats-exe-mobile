@@ -16,6 +16,7 @@ export class WaveDirector {
   private waveIndex = 0;
 
   start(time: number): void {
+    this.waveIndex = 0;
     this.nextSpawnAt = time + 900;
   }
 
