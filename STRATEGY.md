@@ -4,9 +4,21 @@ Last updated: 2026-12-20
 
 ## 1. Strategic direction
 
-Build a faithful-feeling, mobile-first vertical arcade shooter inspired by *Invasion of the Mutant Space Bats of Doom*.
+Build a complete, mobile-first vertical arcade shoot-'em-up inspired by *Invasion of the Mutant Space Bats of Doom*.
 
-The priority is to reproduce the **shape of the experience**: spacecraft movement, continuous shooting, formations, swooping enemies, crystal-based upgrades, score pressure, bonus challenges and stage progression. BATS.EXE will use original code, art, audio, tuning and level design.
+The priority is to deliver a coherent arcade run: spacecraft movement, continuous shooting, formations, swooping enemies, crystal-based upgrades, score pressure, bonus challenges, authored stage progression and a final boss. BATS.EXE uses original code, art, audio, tuning and level design.
+
+### v1.0 product decision
+
+The target v1.0 experience is:
+
+- **Run length:** approximately 10–15 minutes for a complete successful run.
+- **Structure:** five progressively challenging stages followed by one final boss encounter.
+- **Stage content:** authored waves that introduce and combine enemy behaviours; bonus-round content is integrated into the overall run.
+- **Run outcome:** a clear victory ending after the final boss, or a Game Over when the player loses all lives.
+- **Replay loop:** show the run result and score, then allow the player to start a new run.
+
+The 10–15 minute target is a design goal to validate through playtesting, not a promise that every first attempt will take exactly that long.
 
 ## 2. Design pillars
 
@@ -37,13 +49,13 @@ Movement and firing must work simultaneously, with generous touch areas, low inp
 - Eight-direction movement with screen-boundary constraints.
 - Responsive acceleration/deceleration tuned for touch.
 - Continuous fire while the fire control is held.
-- Health/lives and a short post-hit invulnerability window.
+- Lives and a short post-hit invulnerability window.
 - Clear feedback for damage, death and respawn.
 
 ### Combat
 - Player projectiles travel toward the top of the playfield.
 - Weapon configuration controls projectile count, spread, speed and fire cadence.
-- Enemy projectiles and collision attacks are introduced after basic movement and firing are reliable.
+- Enemy projectiles and collision attacks create threats the player can read and dodge.
 - Score is awarded for enemy destruction and stage performance.
 
 ### Enemy family
@@ -58,7 +70,7 @@ Start with a small roster whose behaviours are clearly different:
 Use original silhouettes and names as the art direction develops.
 
 ### Crystal upgrades
-Use five distinct crystal colours/effect families as a starting design target, inspired by the reference:
+Use five distinct crystal colours/effect families as a starting design target:
 - **Green:** faster shots / improved firing cadence.
 - **Red:** wider spread or additional weapon streams.
 - **Blue:** slows enemy movement or projectiles temporarily.
@@ -67,12 +79,22 @@ Use five distinct crystal colours/effect families as a starting design target, i
 
 Effects, stacking rules and durations must be balanced through playtesting. Make every pickup's effect obvious through HUD feedback and ship/projectile visuals. Pickups should have a clear lifetime and disappear cleanly when expired or collected.
 
-### Stage and bonus structure
-- Stages are composed of authored waves.
-- Introduce one new threat or combination at a time.
-- Use a bonus stage periodically to reward accuracy and provide score/crystal opportunities.
-- End selected stage groups with boss encounters.
-- Track score, stage, lives and best score.
+### v1.0 run structure
+
+The complete run contains five stages and a final boss. The exact wave counts, stage themes and bonus-round placement are implementation and playtesting decisions; preserve the overall 10–15 minute target.
+
+| Segment | Design intent |
+|---|---|
+| Stage 1 | Teach the core enemy patterns and establish the combat rhythm. |
+| Stage 2 | Increase pressure and introduce additional enemy behaviour combinations. |
+| Stage 3 | Test positioning and weapon choices with denser, mixed waves. |
+| Stage 4 | Raise the challenge with elite variants and more demanding attack patterns. |
+| Stage 5 | Deliver the hardest regular-stage sequence and prepare the player for the finale. |
+| Final boss | Multi-phase encounter that tests movement, firing and use of upgrades; successful defeat completes the run. |
+
+Bonus rounds should punctuate the run as a change of pace and reward accuracy, score and/or crystal opportunities without breaking the five-stage structure.
+
+Track at minimum the current stage, score and remaining lives. A completed run should present its outcome and final score. Persisting a best score is part of the v1.0 scope.
 
 ## 4. Mobile and desktop input
 
@@ -85,56 +107,103 @@ Effects, stacking rules and durations must be balanced through playtesting. Make
 
 ### Desktop
 - WASD / arrow keys to move.
-- Space (proposed default) to fire.
+- Space to fire.
 - Keep keyboard input available for browser-based testing and development.
 
-## 5. Delivery roadmap
+## 5. v1.0 delivery roadmap
 
-### v0.2 — First playable shooter
-**Status: implemented.** The spacecraft, movement, continuous firing, basic mutant bat, formations, projectile hits, score, lives and restart loop are playable.
+The v1.0 roadmap is organised around a complete playable run. Existing prototype features are the foundation; the following milestones close the remaining gameplay gaps.
 
-- Replace the placeholder bat player with an original spacecraft.
-- Keep and improve the virtual joystick.
-- Add a dedicated hold-to-fire control and desktop fire key.
-- Add player projectile creation, movement and cleanup.
-- Add one basic mutant bat enemy with a readable entry path.
-- Add enemy health, projectile/enemy collision and score.
-- Add a simple HUD for score and lives/health.
-- Add a start/restart flow and basic game-over state.
+### M1 — Combat foundations and enemy behaviours
+**Status: in progress.** The basic movement/shooting loop, formations, diver behaviour, score, lives, damage feedback, start screen, restart flow and procedural audio exist. Complete the enemy combat model and verify it is robust.
+
+- Finish the core enemy roster needed by the five-stage campaign.
+- Add enemy projectiles and readable attack telegraphs.
+- Establish enemy health, damage and destruction rules consistently.
+- Ensure player/enemy/projectile lifecycle and cleanup are reliable.
 
 **Acceptance criteria**
-- A player can move and fire simultaneously on a phone.
-- Enemies spawn, approach, can be hit and are destroyed.
-- Player/enemy collision or enemy attacks can damage the player.
-- Score and remaining lives/health update correctly.
-- No runaway projectile/enemy object accumulation.
+- Each required enemy behaviour is distinguishable and readable.
+- Player can move and fire simultaneously on a phone.
+- Enemy attacks can be anticipated and dodged.
+- Collisions, damage, invulnerability, lives and score behave consistently.
+- Repeated restarts do not leave stale timers, listeners or gameplay objects.
 - `npm run typecheck` and `npm run build` pass.
 
-### v0.3 — Formations and enemy patterns
-**Status: partially implemented.** Coordinated V-shaped and staggered formations with shared weaving movement are in place. The remaining scope is data-driven wave definitions, diving attacks, multiple enemy variants, enemy projectiles, readable telegraphs, difficulty curve and stage completion.
+### M2 — Crystals and weapon progression
+**Status: not started.**
 
-### v0.4 — Crystal and weapon system
-- Implement the five crystal effect families.
-- Add pickup spawn/drop rules and expiry.
+- Implement all five crystal effect families.
+- Add pickup spawn/drop rules, collection, expiry and cleanup.
 - Add weapon state, durations, stacking/refresh rules and HUD indicators.
+- Define how the purple crystal advances the extra-life meter.
 - Balance upgrade frequency and risk/reward.
 
-### v0.5 — Arcade structure
-- Stage progression and wave sequencing.
-- Lives, score bonuses and high-score persistence.
-- Bonus stages.
-- First boss encounter.
-- Results and continue/restart flow.
+**Acceptance criteria**
+- Every crystal has a distinct, understandable gameplay effect.
+- Collection and expiry work reliably and cannot leave stale objects.
+- Weapon changes are visible and materially affect combat.
+- The player can understand active upgrades and extra-life progress from the HUD.
 
-### v0.6 — Presentation and polish
-- Original sprite art and animation.
-- Sound effects and music.
-- Screen shake, particles and hit feedback (used sparingly).
-- Menus, pause and settings.
-- Responsive layout and performance pass across target phones.
-- Accessibility options such as reduced screen shake and control sensitivity.
+### M3 — Five-stage campaign and bonus rounds
+**Status: not started.**
 
-## 6. Architecture direction
+- Implement data-driven, authored wave definitions.
+- Build five stages with a deliberate difficulty curve and distinct wave combinations.
+- Add stage transitions, clear/completion conditions and progression HUD.
+- Integrate bonus rounds as pacing and reward moments within the run.
+- Add score bonuses and best-score persistence.
+
+**Acceptance criteria**
+- A run progresses through exactly five stages in order.
+- Waves spawn and finish deterministically; a stage cannot advance while required encounters remain active.
+- Bonus rounds start and finish cleanly and return to the campaign.
+- Score, stage, lives and best score remain correct through transitions and restart.
+- A successful run reaches the final boss without manual intervention or soft-locks.
+
+### M4 — Final boss, victory and results
+**Status: not started.**
+
+- Design and implement one original multi-phase final boss.
+- Add boss health/phase feedback and readable attack patterns.
+- Implement boss defeat, victory state and end-of-run results.
+- Keep Game Over and restart paths consistent with the victory path.
+
+**Acceptance criteria**
+- The final boss is reached after Stage 5.
+- Each boss phase has a readable and testable behaviour.
+- Defeating the boss ends the run in a clear victory state.
+- Victory and Game Over both show the final score and offer a clean new run.
+- No scene transition or restart leaves duplicate gameplay state behind.
+
+### M5 — v1.0 functional QA and release gate
+**Status: not started.**
+
+- Validate a complete 10–15 minute successful run and tune pacing.
+- Test mobile portrait layout, real-device multitouch and desktop keyboard controls.
+- Verify resize/orientation handling, pause/resume behaviour where applicable, scene cleanup and performance.
+- Validate PWA installation/offline behaviour and production GitHub Pages deployment.
+- Fix functional defects and confirm the release build.
+
+**Acceptance criteria**
+- A complete successful run can be played from New Game through all five stages, bonus content and final boss victory.
+- A failed run reaches Game Over and can be restarted cleanly.
+- No progression blockers, soft-locks, input deadlocks or unbounded object accumulation.
+- Typecheck, production build and deployment pass.
+- The 10–15 minute target is supported by playtesting.
+
+## 6. Version 2 — polish (after v1.0)
+
+Do not let presentation work displace the v1.0 functional happy path. Once v1.0 acceptance criteria are met, v2 can focus on:
+- Original pixel-art sprites, richer animation and enemy/boss identity.
+- Improved start, pause, settings and results presentation.
+- Music, sound design and responsive audio feedback.
+- Particles, explosions, screen transitions and restrained screen shake.
+- Difficulty, weapon and score balancing based on playtesting.
+- Accessibility options such as reduced screen shake, audio controls and control sensitivity.
+- Performance and device-compatibility refinements beyond the v1.0 release gate.
+
+## 7. Architecture direction
 
 Keep the Phaser scene as an orchestrator, not the home of every gameplay rule.
 
@@ -148,28 +217,33 @@ src/
   game/
     config.ts
     scenes/
+      StartScene.ts
       GameScene.ts
     entities/
       PlayerShip.ts
       MutantBat.ts
       Projectile.ts
       CrystalPickup.ts
+      Boss.ts
     systems/
       WaveDirector.ts
       WeaponSystem.ts
       PickupSystem.ts
       ScoreSystem.ts
+      CampaignDirector.ts
     data/
       waves.ts
+      stages.ts
       enemies.ts
       weapons.ts
     ui/
       Hud.ts
+      Results.ts
 ```
 
 Introduce files incrementally when the corresponding feature is implemented; avoid creating empty abstractions in advance. Keep balance values in typed data/configuration.
 
-## 7. Quality gates
+## 8. Quality gates
 
 For each milestone:
 1. Run TypeScript typecheck.
@@ -179,7 +253,8 @@ For each milestone:
 5. Test keyboard fallback.
 6. Verify scene restart/shutdown does not leave timers, listeners or objects behind.
 7. Check gameplay readability and difficulty at normal phone brightness.
+8. Test the complete campaign path whenever stage or boss progression changes.
 
-## 8. Immediate next action
+## 9. Immediate next action
 
-Complete the architecture refactor without changing the validated gameplay: keep `GameScene` as an orchestrator and progressively extract player/enemy/projectile behaviour, input, HUD, collision and wave spawning into cohesive modules. Then complete v0.3 with distinct enemy behaviours, dive attacks and enemy projectiles before starting crystal upgrades.
+Complete M1 by closing the enemy combat model and validating the current start-to-game-over loop. Then build M2 crystals and weapon progression, followed by the authored five-stage campaign (M3), final boss and endings (M4), and full-run functional QA (M5). Keep v2 polish out of scope until the v1.0 release gate passes.
