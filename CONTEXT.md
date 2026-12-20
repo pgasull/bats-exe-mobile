@@ -20,6 +20,8 @@ Both outcomes should show the final score and allow a clean restart. Best-score 
 
 The 10–15 minute duration is a target to validate and tune through playtesting. Exact wave counts, stage themes and bonus-round placement remain to be designed.
 
+The v1.0 presentation scope also includes an original spacecraft-cockpit title screen with only `NEW GAME` interactive, a short 2D wormhole/warp launch animation into gameplay, and animated `STAGE X` → `READY?` → `GO!` introductions before each stage.
+
 ## 3. Product pillars
 
 1. **Immediate arcade action** — fast to understand, responsive controls and short feedback loops.
@@ -48,14 +50,16 @@ BATS.EXE should establish its own visual language, enemy designs, sound, balanci
 
 ### Core loop
 
-1. Start a run from the title screen.
-2. Enter a stage and read the incoming formation.
-3. Move the ship to find safe lanes and firing positions.
-4. Hold fire while dodging enemy movement and attacks.
-5. Destroy enemies and collect dropped crystals.
-6. Use upgrades to handle denser or more complex waves.
-7. Complete the stage, receive score/rewards and continue.
-8. Complete all five stages and defeat the final boss to win.
+1. Start at an original spacecraft-cockpit title screen.
+2. Activate `NEW GAME` and watch the short wormhole/warp launch sequence.
+3. See the `STAGE X` → `READY?` → `GO!` introduction.
+4. Enter the stage and read the incoming formation.
+5. Move the ship to find safe lanes and firing positions.
+6. Hold fire while dodging enemy movement and attacks.
+7. Destroy enemies and collect dropped crystals.
+8. Use upgrades to handle denser or more complex waves.
+9. Complete the stage, receive score/rewards and continue through the next stage introduction.
+10. Complete all five stages and defeat the final boss to win.
 
 ### Controls
 
@@ -125,19 +129,20 @@ The first entity display classes are separated into `src/game/entities/` (`Playe
 
 1. **M1 — Combat foundations and enemy behaviours:** complete enemy roster and attacks, telegraphs, reliable collisions and lifecycle.
 2. **M2 — Crystals and weapon progression:** five pickup effects, weapon state, HUD feedback and extra-life meter.
-3. **M3 — Five-stage campaign and bonus rounds:** authored waves, stage transitions, difficulty curve, bonus content and best score.
+3. **M3 — Five-stage campaign and bonus rounds:** authored waves, stage transitions with `STAGE / READY? / GO!` introductions, difficulty curve, bonus content and best score.
 4. **M4 — Final boss, victory and results:** multi-phase boss, victory/Game Over results and clean restart.
-5. **M5 — Functional QA and release:** complete 10–15 minute run, real-device controls, PWA/offline checks, build and deployment.
+5. **M5 — Title screen and launch cinematic:** spacecraft-cockpit start screen, one interactive `NEW GAME` control and an original 2D wormhole/warp sequence into gameplay.
+6. **M6 — Functional QA and release:** complete 10–15 minute run, real-device controls, presentation/transition checks, PWA/offline checks, build and deployment.
 
 **v1.0 is complete only when** a player can start a run, complete all five stages and bonus content, defeat the final boss, see a victory result and restart; Game Over must also work cleanly. The 10–15 minute target must be validated through playtesting.
 
 ## 11. Version 2 scope
 
-Only after the v1.0 functional release gate:
-- Rich original pixel art and animation.
-- More elaborate menus, pause/settings and results presentation.
+Only after the v1.0 gameplay and presentation release gate:
+- Further original pixel-art detail and animation.
+- Pause/settings and additional menu/results refinements.
 - Refined music and sound design.
-- Particles, explosions, transitions and restrained screen shake.
+- More elaborate particles, explosions, transitions and restrained screen shake.
 - Fine difficulty/weapon/score balancing.
 - Accessibility and extended performance/device polish.
 
