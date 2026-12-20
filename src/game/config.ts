@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { StartScene } from './scenes/StartScene';
+import { LaunchScene } from './scenes/LaunchScene';
 import { GameScene } from './scenes/GameScene';
 
 export const gameConfig: Phaser.Types.Core.GameConfig = {
@@ -20,5 +21,5 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     pixelArt: false,
     roundPixels: true
   },
-  scene: [StartScene, GameScene]
+  scene: [StartScene, LaunchScene, GameScene]
 };
