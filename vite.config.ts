@@ -10,7 +10,7 @@ export default defineConfig({
       manifest: {
         name: 'BATS.EXE',
         short_name: 'BATS.EXE',
-        description: 'A tiny arcade survival experiment.',
+        description: 'A mobile-first vertical arcade space shooter.',
         theme_color: '#090b16',
         background_color: '#090b16',
         display: 'standalone',
