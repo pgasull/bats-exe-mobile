@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
 import { VirtualJoystick } from '../../controls/VirtualJoystick';
+import { PlayerShip } from '../entities/PlayerShip';
+import { MutantBat } from '../entities/MutantBat';
+import { PlayerProjectile } from '../entities/Projectile';
 
 interface Enemy {
   sprite: Phaser.GameObjects.Container;
@@ -8,11 +11,6 @@ interface Enemy {
   baseY: number;
   speed: number;
   phase: number;
-}
-
-interface Projectile {
-  sprite: Phaser.GameObjects.Arc;
-  speed: number;
 }
 
 export class GameScene extends Phaser.Scene {
@@ -26,7 +24,7 @@ export class GameScene extends Phaser.Scene {
   private wasd!: Record<string, Phaser.Input.Keyboard.Key>;
   private fireKey!: Phaser.Input.Keyboard.Key;
   private enemies: Enemy[] = [];
-  private projectiles: Projectile[] = [];
+  private projectiles: PlayerProjectile[] = [];
   private score = 0;
   private lives = 3;
   private firePointerId: number | null = null;
@@ -46,7 +44,7 @@ export class GameScene extends Phaser.Scene {
     const { width, height } = this.scale;
     this.createBackdrop(width, height);
     this.createHud(width);
-    this.ship = this.createShip(width / 2, height - 190);
+    this.ship = new PlayerShip(this, width / 2, height - 190);
     this.joystick = new VirtualJoystick(this);
     this.cursors = this.input.keyboard!.createCursorKeys();
     this.wasd = this.input.keyboard!.addKeys('W,A,S,D') as Record<string, Phaser.Input.Keyboard.Key>;
@@ -146,56 +144,6 @@ export class GameScene extends Phaser.Scene {
     }).setDepth(5);
   }
 
-  private createShip(x: number, y: number): Phaser.GameObjects.Container {
-    const ship = this.add.container(x, y).setDepth(10);
-    const body = this.add.graphics();
-    body.fillStyle(0x67e8f9, 1);
-    body.lineStyle(2, 0xe0fbff, 1);
-    body.beginPath();
-    body.moveTo(0, -25);
-    body.lineTo(19, 17);
-    body.lineTo(7, 12);
-    body.lineTo(0, 19);
-    body.lineTo(-7, 12);
-    body.lineTo(-19, 17);
-    body.closePath();
-    body.fillPath();
-    body.strokePath();
-    body.fillStyle(0xa78bfa, 1);
-    body.fillEllipse(0, 2, 9, 18);
-    body.fillStyle(0xf0abfc, 0.9);
-    body.fillTriangle(-5, 18, 0, 31, 5, 18);
-    ship.add(body);
-    ship.add(this.add.circle(0, -2, 3, 0xffffff));
-    return ship;
-  }
-
-  private createBatEnemy(x: number, y: number): Phaser.GameObjects.Container {
-    const enemy = this.add.container(x, y).setDepth(8);
-    const wings = this.add.graphics();
-    wings.fillStyle(0xa855f7, 1);
-    wings.lineStyle(2, 0xe9d5ff, 0.9);
-    wings.beginPath();
-    wings.moveTo(0, -7);
-    wings.lineTo(-16, -18);
-    wings.lineTo(-13, -2);
-    wings.lineTo(-24, 10);
-    wings.lineTo(-8, 8);
-    wings.lineTo(0, 16);
-    wings.lineTo(8, 8);
-    wings.lineTo(24, 10);
-    wings.lineTo(13, -2);
-    wings.lineTo(16, -18);
-    wings.closePath();
-    wings.fillPath();
-    wings.strokePath();
-    enemy.add(wings);
-    enemy.add(this.add.ellipse(0, 0, 10, 15, 0xf0abfc));
-    enemy.add(this.add.circle(-3, -2, 1.7, 0xfff7ed));
-    enemy.add(this.add.circle(3, -2, 1.7, 0xfff7ed));
-    return enemy;
-  }
-
   private spawnEnemies(time: number): void {
     if (time < this.nextEnemyAt) return;
 
@@ -218,7 +166,7 @@ export class GameScene extends Phaser.Scene {
         ? Math.abs(column) * 28
         : (slot % 2) * 5;
       const y = -28 - rowOffset;
-      const enemy = this.createBatEnemy(x, y);
+      const enemy = new MutantBat(this, x, y);
       this.enemies.push({
         sprite: enemy,
         age: 0,
@@ -234,18 +182,17 @@ export class GameScene extends Phaser.Scene {
 
   private fireShot(time: number): void {
     this.lastShotAt = time;
-    const shot = this.add.circle(this.ship.x, this.ship.y - 27, 4, 0x67e8f9)
-      .setDepth(9);
-    this.projectiles.push({ sprite: shot, speed: 560 });
+    const shot = new PlayerProjectile(this, this.ship.x, this.ship.y - 27);
+    this.projectiles.push(shot);
   }
 
   private updateProjectiles(delta: number): void {
     for (let index = this.projectiles.length - 1; index >= 0; index -= 1) {
       const projectile = this.projectiles[index];
-      projectile.sprite.y -= projectile.speed * delta / 1000;
+      projectile.update(delta);
 
-      if (projectile.sprite.y < -20) {
-        projectile.sprite.destroy();
+      if (projectile.isOutsidePlayfield()) {
+        projectile.destroy();
         this.projectiles.splice(index, 1);
         continue;
       }
@@ -263,7 +210,7 @@ export class GameScene extends Phaser.Scene {
           this.enemies.splice(enemyIndex, 1);
           this.score += 100;
           this.scoreLabel.setText(`SCORE ${this.score.toString().padStart(5, '0')}`);
-          projectile.sprite.destroy();
+          projectile.destroy();
           this.projectiles.splice(index, 1);
           hit = true;
           break;
