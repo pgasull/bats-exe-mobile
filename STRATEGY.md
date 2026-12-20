@@ -20,6 +20,8 @@ The target v1.0 experience is:
 
 The 10–15 minute target is a design goal to validate through playtesting, not a promise that every first attempt will take exactly that long.
 
+The v1.0 experience also includes a distinctive presentation layer: a spacecraft-cockpit title screen with one interactive New Game control, an original wormhole launch sequence into gameplay, and short `STAGE X` → `READY?` → `GO!` transitions before each stage.
+
 ## 2. Design pillars
 
 ### Arcade readability
@@ -151,6 +153,7 @@ The v1.0 roadmap is organised around a complete playable run. Existing prototype
 - Implement data-driven, authored wave definitions.
 - Build five stages with a deliberate difficulty curve and distinct wave combinations.
 - Add stage transitions, clear/completion conditions and progression HUD.
+- Show a short, animated `STAGE X` → `READY?` → `GO!` introduction before each stage; pause combat spawning and timers until `GO!` completes.
 - Integrate bonus rounds as pacing and reward moments within the run.
 - Add score bonuses and best-score persistence.
 
@@ -176,7 +179,23 @@ The v1.0 roadmap is organised around a complete playable run. Existing prototype
 - Victory and Game Over both show the final score and offer a clean new run.
 - No scene transition or restart leaves duplicate gameplay state behind.
 
-### M5 — v1.0 functional QA and release gate
+### M5 — Title screen, launch cinematic and presentation
+**Status: not started.**
+
+- Redesign the start screen as an original spacecraft control panel / cockpit interface.
+- Keep `NEW GAME` as the only interactive cockpit control; other screens, gauges and indicators are decorative atmosphere.
+- Animate the New Game press with tactile feedback, system activation and an original 2D wormhole/warp launch sequence before entering the regular vertical gameplay scene.
+- Build the sequence with Phaser tweens, layered graphics, particles, camera movement, CSS where useful and/or licensed or original background imagery. It does not need to be realistic 3D or actual gameplay footage.
+- Keep the cinematic short, mobile-friendly, skippable only if a deliberate design decision is made, and ensure it plays only after user interaction so browser audio policies are respected.
+
+**Acceptance criteria**
+- The title screen reads clearly as a spacecraft control panel on mobile portrait and desktop.
+- `NEW GAME` is the only interactive cockpit element and works with touch and keyboard.
+- Pressing it triggers a coherent launch/wormhole animation and transitions reliably into the game.
+- The sequence does not block or break audio, input, scene cleanup or repeated new runs.
+- All external imagery/audio is original, licensed or otherwise cleared for use.
+
+### M6 — v1.0 functional QA and release gate
 **Status: not started.**
 
 - Validate a complete 10–15 minute successful run and tune pacing.
@@ -194,9 +213,9 @@ The v1.0 roadmap is organised around a complete playable run. Existing prototype
 
 ## 6. Version 2 — polish (after v1.0)
 
-Do not let presentation work displace the v1.0 functional happy path. Once v1.0 acceptance criteria are met, v2 can focus on:
+Once the v1.0 gameplay and presentation acceptance criteria are met, v2 can focus on:
 - Original pixel-art sprites, richer animation and enemy/boss identity.
-- Improved start, pause, settings and results presentation.
+- Pause/settings presentation and further menu/results refinements.
 - Music, sound design and responsive audio feedback.
 - Particles, explosions, screen transitions and restrained screen shake.
 - Difficulty, weapon and score balancing based on playtesting.
@@ -257,4 +276,4 @@ For each milestone:
 
 ## 9. Immediate next action
 
-Complete M1 by closing the enemy combat model and validating the current start-to-game-over loop. Then build M2 crystals and weapon progression, followed by the authored five-stage campaign (M3), final boss and endings (M4), and full-run functional QA (M5). Keep v2 polish out of scope until the v1.0 release gate passes.
+Complete M1 by closing the enemy combat model and validating the current start-to-game-over loop. Then build M2 crystals and weapon progression, followed by the authored five-stage campaign and `STAGE / READY? / GO!` introductions (M3), final boss and endings (M4), the cockpit start screen and wormhole launch sequence (M5), and full-run functional QA (M6). Keep additional v2 polish out of scope until the v1.0 release gate passes.
