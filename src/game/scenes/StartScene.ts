@@ -33,7 +33,7 @@ export class StartScene extends Phaser.Scene {
 
     this.add.text(width / 2, height * 0.25, 'BATS.EXE', {
       fontFamily: 'monospace',
-      fontSize: 'clamp(38px, 12vw, 58px)',
+      fontSize: Math.min(58, width * 0.14),
       color: '#f5f3ff',
       fontStyle: 'bold',
       stroke: '#a855f7',
@@ -90,11 +90,6 @@ export class StartScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-SPACE', () => this.beginGame(button, plate, label));
     this.input.keyboard?.on('keydown-ENTER', () => this.beginGame(button, plate, label));
 
-    this.time.addEvent({
-      delay: 520,
-      loop: true,
-      callback: () => ArcadeAudio.musicNote([110, 165, 220, 165][Math.floor(this.time.now / 520) % 4])
-    });
   }
 
   private beginGame(
@@ -105,6 +100,11 @@ export class StartScene extends Phaser.Scene {
     if (this.starting) return;
     this.starting = true;
     ArcadeAudio.menu();
+    this.time.addEvent({
+      delay: 520,
+      loop: true,
+      callback: () => ArcadeAudio.musicNote([110, 165, 220, 165][Math.floor(this.time.now / 520) % 4])
+    });
     this.tweens.killTweensOf(button);
     button.setScale(0.94);
     plate.setFillStyle(0xc084fc);
