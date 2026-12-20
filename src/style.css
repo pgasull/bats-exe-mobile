@@ -38,41 +38,7 @@ body { position: fixed; inset: 0; }
   height: 100%;
   max-width: 560px;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 37%, rgba(80, 48, 132, .18), transparent 42%),
-    radial-gradient(ellipse at 50% 43%, rgba(22, 126, 164, .13), transparent 57%),
-    linear-gradient(180deg, #090d20 0%, #111329 38%, #090b19 72%, #050713 100%);
-}
-
-/* Layered CSS-only viewport glass, structural ribs and illuminated console. */
-#game::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, transparent 0 5%, rgba(72, 196, 230, .22) 5.2%, transparent 5.6% 94.4%, rgba(72, 196, 230, .22) 94.8%, transparent 95%),
-    linear-gradient(180deg, rgba(5, 8, 22, .96) 0%, rgba(9, 12, 29, .45) 8%, transparent 18% 62%, rgba(5, 7, 18, .45) 72%, #090b19 100%),
-    repeating-linear-gradient(90deg, transparent 0 47px, rgba(111, 130, 176, .035) 48px, transparent 49px);
-  box-shadow: inset 0 0 0 2px rgba(100, 145, 190, .42), inset 0 0 0 8px rgba(10, 15, 34, .85), inset 0 0 44px 12px #02040d;
-}
-
-#game::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  left: -8%;
-  right: -8%;
-  bottom: -3%;
-  height: 34%;
-  pointer-events: none;
-  border-top: 1px solid rgba(88, 220, 255, .48);
-  background:
-    linear-gradient(180deg, rgba(22, 28, 57, .78), rgba(5, 8, 21, .98) 24%),
-    repeating-linear-gradient(90deg, transparent 0 32px, rgba(112, 145, 201, .09) 33px, transparent 35px);
-  clip-path: polygon(0 22%, 12% 9%, 27% 0, 73% 0, 88% 9%, 100% 22%, 100% 100%, 0 100%);
-  box-shadow: 0 -12px 35px rgba(64, 190, 255, .12);
+  background: #050713;
 }
 
 #game canvas {
