@@ -4,6 +4,7 @@ import { PlayerShip } from '../entities/PlayerShip';
 import { MutantBat } from '../entities/MutantBat';
 import { PlayerProjectile } from '../entities/Projectile';
 import { WaveDirector, type EnemyMovement } from '../systems/WaveDirector';
+import { ArcadeAudio } from '../systems/ArcadeAudio';
 
 interface Enemy {
   sprite: Phaser.GameObjects.Container;
@@ -43,6 +44,17 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
+    // A scene restart reuses this instance, so reset every piece of run state.
+    this.enemies = [];
+    this.projectiles = [];
+    this.score = 0;
+    this.lives = 3;
+    this.firePointerId = null;
+    this.firing = false;
+    this.gameOver = false;
+    this.invulnerableUntil = 0;
+    this.lastShotAt = 0;
+
     const { width, height } = this.scale;
     this.createBackdrop(width, height);
     this.createHud(width);
@@ -57,6 +69,11 @@ export class GameScene extends Phaser.Scene {
     this.input.on('gameout', this.resetFire, this);
     this.scale.on('resize', this.handleResize, this);
     this.waveDirector.start(this.time.now);
+    this.time.addEvent({
+      delay: 780,
+      loop: true,
+      callback: () => ArcadeAudio.musicNote([110, 165, 220, 165, 130, 196][Math.floor(this.time.now / 780) % 6])
+    });
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.joystick.destroy();
@@ -168,6 +185,7 @@ export class GameScene extends Phaser.Scene {
 
   private fireShot(time: number): void {
     this.lastShotAt = time;
+    ArcadeAudio.shot();
     const shot = new PlayerProjectile(this, this.ship.x, this.ship.y - 27);
     this.projectiles.push(shot);
   }
@@ -242,10 +260,14 @@ export class GameScene extends Phaser.Scene {
 
   private damageShip(): void {
     if (this.time.now < this.invulnerableUntil) return;
+    ArcadeAudio.hit();
     this.lives -= 1;
     this.invulnerableUntil = this.time.now + 1250;
     this.livesLabel.setText(`HULL  ${'♥ '.repeat(this.lives).trim() || '—'}`);
-    if (this.lives <= 0) this.showGameOver();
+    if (this.lives <= 0) {
+      ArcadeAudio.explosion();
+      this.showGameOver();
+    }
   }
 
   private createFireButton(): void {
@@ -278,6 +300,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private handlePointerDown(pointer: Phaser.Input.Pointer): void {
+    ArcadeAudio.unlock();
     if (this.gameOver) {
       this.scene.restart();
       return;
