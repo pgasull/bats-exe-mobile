@@ -69,9 +69,17 @@ BATS.EXE should establish its own visual language, enemy designs, sound, balanci
 
 ## 6. Current prototype status
 
-The initial v0.1 foundation is in place: application bootstrap, responsive Phaser scene, virtual joystick, keyboard movement, PWA configuration and deployment workflow.
+The project has reached a playable v0.3 combat prototype:
+- Original procedural spacecraft and mutant bat visuals.
+- Mobile virtual joystick and dedicated hold-to-fire button, plus desktop keyboard controls.
+- Simultaneous movement and firing.
+- Coordinated V-shaped and staggered enemy formations with shared weaving movement.
+- Player projectiles, enemy hits, score, three lives, damage feedback and game-over/restart.
+- PWA setup and automated GitHub Pages deployment.
 
-The current scene is a temporary movement test with a bat-shaped placeholder player and collectible orb. It does **not** represent the intended game direction. The next gameplay milestone replaces this with a spacecraft, combat, enemy formations and a proper HUD.
+The prototype does not yet include distinct enemy archetypes, diving attacks, enemy projectiles, pickups, weapon upgrades, authored stages, bonus rounds, bosses or audio. These remain planned work, not implemented features.
+
+The first entity display classes are now separated into `src/game/entities/` (`PlayerShip`, `MutantBat` and `PlayerProjectile`). `GameScene` still coordinates movement, spawning, collision checks, score and input; further system extraction is the next architecture step.
 
 ## 7. Engineering principles
 
