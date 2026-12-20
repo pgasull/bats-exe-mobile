@@ -8,6 +8,10 @@ BATS.EXE brings back the spirit of formation-based arcade shooters: enemy waves,
 
 > **Project status:** v0.3 — playable combat prototype. The core movement and shooting loop is playable; the full game is still under development.
 
+## Testing URL
+
+[https://polgasull.github.io/bats-exe-mobile/](https://polgasull.github.io/bats-exe-mobile/)
+
 ## About
 
 Take control of a spacecraft and fight off waves of mutant space bats. Survive increasingly challenging formations, learn enemy movement patterns, collect powerful upgrades and work your way through structured stages.
