@@ -12,7 +12,7 @@ export class StartScene extends Phaser.Scene {
   constructor() { super('StartScene'); }
 
   preload(): void {
-    this.load.image('cockpit-panorama', `${import.meta.env.BASE_URL}assets/cockpit-panorama.webp`);
+    this.load.image('cockpit-panorama', '/bats-exe-mobile/assets/cockpit-panorama.webp');
   }
 
   create(): void {
