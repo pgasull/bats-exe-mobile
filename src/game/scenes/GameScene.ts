@@ -20,6 +20,7 @@ export class GameScene extends Phaser.Scene {
   private scoreLabel!: Phaser.GameObjects.Text;
   private livesLabel!: Phaser.GameObjects.Text;
   private fireButton!: Phaser.GameObjects.Graphics;
+  private fireLabel!: Phaser.GameObjects.Text;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private fireKey!: Phaser.Input.Keyboard.Key;
   private enemies: Enemy[] = [];
@@ -87,7 +88,7 @@ export class GameScene extends Phaser.Scene {
     );
     this.ship.rotation = Phaser.Math.Linear(this.ship.rotation, direction.x * 0.18, 0.12);
 
-    this.firing = this.firing || this.fireKey.isDown;
+    this.firing = this.fireKey.isDown || this.firePointerId !== null;
     if (this.firing && time - this.lastShotAt >= this.fireInterval) {
       this.fireShot(time);
     }
@@ -211,7 +212,6 @@ export class GameScene extends Phaser.Scene {
     this.lastShotAt = time;
     const shot = this.add.circle(this.ship.x, this.ship.y - 27, 4, 0x67e8f9)
       .setDepth(9);
-    this.add.circle(this.ship.x, this.ship.y - 27, 8, 0x67e8f9, 0.18).setDepth(8);
     this.projectiles.push({ sprite: shot, speed: 560 });
   }
 
@@ -281,6 +281,14 @@ export class GameScene extends Phaser.Scene {
 
   private createFireButton(): void {
     this.fireButton = this.add.graphics().setDepth(20).setScrollFactor(0);
+    const x = this.scale.width - 82;
+    const y = this.scale.height - 104;
+    this.fireLabel = this.add.text(x, y + 51, 'FIRE', {
+      fontFamily: 'monospace',
+      fontSize: '9px',
+      color: '#f9a8d4',
+      letterSpacing: 1
+    }).setOrigin(0.5).setDepth(20);
     this.drawFireButton(false);
   }
 
@@ -294,12 +302,6 @@ export class GameScene extends Phaser.Scene {
     this.fireButton.strokeCircle(x, y, 34);
     this.fireButton.fillStyle(0xfce7f3, active ? 1 : 0.82);
     this.fireButton.fillTriangle(x, y - 15, x - 11, y + 10, x + 11, y + 10);
-    this.add.text(x, y + 51, 'FIRE', {
-      fontFamily: 'monospace',
-      fontSize: '9px',
-      color: '#f9a8d4',
-      letterSpacing: 1
-    }).setOrigin(0.5).setDepth(20).setData('fireLabel', true);
   }
 
   private updateFireButton(): void {
@@ -356,6 +358,7 @@ export class GameScene extends Phaser.Scene {
   private handleResize(gameSize: Phaser.Structs.Size): void {
     this.joystick.layout();
     this.scoreLabel.setPosition(gameSize.width - 22, 27);
+    this.fireLabel.setPosition(gameSize.width - 82, gameSize.height - 53);
     this.drawFireButton(this.firing);
   }
 }
