@@ -38,7 +38,7 @@ export class VirtualJoystick {
   layout(): void {
     const { width, height } = this.scene.scale;
     this.centerX = Math.max(76, Math.min(92, width * 0.22));
-    this.centerY = height - Math.max(92, Math.min(112, height * 0.14));
+    this.centerY = height - Math.max(166, Math.min(180, height * 0.21));
     if (this.enabled) this.draw();
   }
 
