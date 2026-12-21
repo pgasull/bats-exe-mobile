@@ -73,7 +73,8 @@ export class GameScene extends Phaser.Scene {
     this.createBackdrop(width, height);
     this.createHud(width);
     const footerHeight = this.touchControlsEnabled ? 54 : 72;
-    this.ship = new PlayerShip(this, width / 2, height - footerHeight - 66);
+    const initialShipY = this.touchControlsEnabled ? height - footerHeight - 66 : height - 190;
+    this.ship = new PlayerShip(this, width / 2, initialShipY);
     this.joystick = new VirtualJoystick(this, this.touchControlsEnabled);
     this.cursors = this.input.keyboard!.createCursorKeys();
     this.wasd = this.input.keyboard!.addKeys('W,A,S,D') as Record<string, Phaser.Input.Keyboard.Key>;
@@ -119,7 +120,7 @@ export class GameScene extends Phaser.Scene {
     this.ship.y = Phaser.Math.Clamp(
       this.ship.y + direction.y * this.shipSpeed * delta / 1000,
       112,
-      this.scale.height - (this.touchControlsEnabled ? 86 : 104)
+      this.scale.height - (this.touchControlsEnabled ? 86 : 230)
     );
     this.ship.rotation = Phaser.Math.Linear(this.ship.rotation, direction.x * 0.18, 0.12);
 
