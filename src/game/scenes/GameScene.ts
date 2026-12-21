@@ -5,6 +5,8 @@ import { MutantBat } from '../entities/MutantBat';
 import { EnemyProjectile, PlayerProjectile } from '../entities/Projectile';
 import { WaveDirector, type EnemyMovement } from '../systems/WaveDirector';
 import { ArcadeAudio } from '../systems/ArcadeAudio';
+import { CrystalPickup } from '../entities/CrystalPickup';
+import { WeaponSystem, type CrystalType } from '../systems/WeaponSystem';
 
 interface Enemy {
   sprite: Phaser.GameObjects.Container;
@@ -32,6 +34,10 @@ export class GameScene extends Phaser.Scene {
   private readonly waveDirector = new WaveDirector();
   private projectiles: PlayerProjectile[] = [];
   private enemyProjectiles: EnemyProjectile[] = [];
+  private crystalPickups: Array<{ pickup: CrystalPickup; age: number }> = [];
+  private readonly weaponSystem = new WeaponSystem();
+  private upgradeLabel!: Phaser.GameObjects.Text;
+  private crystalLabel!: Phaser.GameObjects.Text;
   private score = 0;
   private lives = 3;
   private firePointerId: number | null = null;
@@ -40,7 +46,6 @@ export class GameScene extends Phaser.Scene {
   private invulnerableUntil = 0;
   private lastShotAt = 0;
   private readonly shipSpeed = 260;
-  private readonly fireInterval = 190;
 
   constructor() {
     super('GameScene');
@@ -51,6 +56,8 @@ export class GameScene extends Phaser.Scene {
     this.enemies = [];
     this.projectiles = [];
     this.enemyProjectiles = [];
+    this.crystalPickups = [];
+    this.weaponSystem.reset();
     this.score = 0;
     this.lives = 3;
     this.firePointerId = null;
@@ -114,11 +121,14 @@ export class GameScene extends Phaser.Scene {
     this.ship.rotation = Phaser.Math.Linear(this.ship.rotation, direction.x * 0.18, 0.12);
 
     this.firing = this.fireKey.isDown || this.firePointerId !== null;
-    if (this.firing && time - this.lastShotAt >= this.fireInterval) {
+    if (this.firing && time - this.lastShotAt >= this.weaponSystem.fireInterval) {
       this.fireShot(time);
     }
+    this.weaponSystem.update(time);
     this.updateProjectiles(delta);
     this.updateEnemyProjectiles(delta);
+    this.updateCrystalPickups(delta, time);
+    this.refreshUpgradeHud();
     this.updateEnemies(delta, time);
     this.spawnEnemies(time);
     this.updateFireButton();
@@ -167,6 +177,13 @@ export class GameScene extends Phaser.Scene {
       fontSize: '11px',
       color: '#fb7185'
     }).setDepth(5);
+
+    this.upgradeLabel = this.add.text(24, 68, 'WEAPON  —', {
+      fontFamily: 'monospace', fontSize: '9px', color: '#a5f3fc'
+    }).setDepth(5);
+    this.crystalLabel = this.add.text(24, 82, 'LIFE CHARGE  0/3', {
+      fontFamily: 'monospace', fontSize: '9px', color: '#d8b4fe'
+    }).setDepth(5);
   }
 
   private spawnEnemies(time: number): void {
@@ -193,8 +210,12 @@ export class GameScene extends Phaser.Scene {
   private fireShot(time: number): void {
     this.lastShotAt = time;
     ArcadeAudio.shot();
-    const shot = new PlayerProjectile(this, this.ship.x, this.ship.y - 27);
-    this.projectiles.push(shot);
+    for (const offset of this.weaponSystem.shotOffsets) {
+      this.projectiles.push(new PlayerProjectile(
+        this, this.ship.x + offset, this.ship.y - 27,
+        this.weaponSystem.shotRadius, this.weaponSystem.shotSpeed
+      ));
+    }
   }
 
   private updateProjectiles(delta: number): void {
@@ -219,6 +240,7 @@ export class GameScene extends Phaser.Scene {
         ) < 23) {
           enemy.sprite.destroy();
           this.enemies.splice(enemyIndex, 1);
+          this.tryDropCrystal(enemy.sprite.x, enemy.sprite.y);
           this.score += 100;
           this.scoreLabel.setText(`SCORE ${this.score.toString().padStart(5, '0')}`);
           projectile.destroy();
@@ -234,7 +256,7 @@ export class GameScene extends Phaser.Scene {
   private updateEnemies(delta: number, time: number): void {
     for (let index = this.enemies.length - 1; index >= 0; index -= 1) {
       const enemy = this.enemies[index];
-      enemy.age += delta / 1000;
+      enemy.age += delta / 1000 * this.weaponSystem.enemySpeedMultiplier;
       const formationSway = Math.sin(enemy.age * 1.55 + enemy.phase);
       if (enemy.movement === 'diver') {
         const tracking = Math.min(enemy.age * 0.55, 0.7);
@@ -294,6 +316,45 @@ export class GameScene extends Phaser.Scene {
         this.damageShip();
       }
     }
+  }
+
+
+  private tryDropCrystal(x: number, y: number): void {
+    if (Phaser.Math.Between(1, 100) > 18) return;
+    const types: CrystalType[] = ['green', 'red', 'blue', 'white', 'purple'];
+    const type = types[Phaser.Math.Between(0, types.length - 1)];
+    this.crystalPickups.push({ pickup: new CrystalPickup(this, x, y, type), age: 0 });
+  }
+
+  private updateCrystalPickups(delta: number, time: number): void {
+    for (let index = this.crystalPickups.length - 1; index >= 0; index -= 1) {
+      const entry = this.crystalPickups[index];
+      entry.age += delta;
+      entry.pickup.update(delta);
+
+      if (entry.age >= 10000 || entry.pickup.sprite.y > this.scale.height + 24) {
+        entry.pickup.destroy();
+        this.crystalPickups.splice(index, 1);
+        continue;
+      }
+
+      if (Phaser.Math.Distance.Between(
+        this.ship.x, this.ship.y, entry.pickup.sprite.x, entry.pickup.sprite.y
+      ) < 28) {
+        const gainedLife = this.weaponSystem.collect(entry.pickup.type, time);
+        entry.pickup.destroy();
+        this.crystalPickups.splice(index, 1);
+        ArcadeAudio.menu();
+        if (gainedLife) this.lives += 1;
+        this.livesLabel.setText(`HULL  ${'♥ '.repeat(this.lives).trim() || '—'}`);
+        this.refreshUpgradeHud();
+      }
+    }
+  }
+
+  private refreshUpgradeHud(): void {
+    this.upgradeLabel.setText(`WEAPON  ${this.weaponSystem.activeSummary}`);
+    this.crystalLabel.setText(`LIFE CHARGE  ${this.weaponSystem.extraLifeProgress}/3`);
   }
 
   private damageShip(): void {
