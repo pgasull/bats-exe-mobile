@@ -64,7 +64,8 @@ BATS.EXE should establish its own visual language, enemy designs, sound, balanci
 ### Controls
 
 **Mobile**
-- Left-side virtual joystick controls ship movement.
+- Left-side virtual joystick controls ship movement on touch-capable devices.
+- Hide the virtual joystick and FIRE button on devices without touch input; desktop uses keyboard controls.
 - Separate right-side fire button; holding it fires continuously.
 - Controls must support simultaneous movement and firing using independent touch pointers.
 - Keep touch zones away from device edges and system gesture areas.
@@ -113,7 +114,7 @@ Durations, stacking/refresh rules, drop rates and balancing are not yet final.
 The project has a playable combat prototype with:
 - Original procedural spacecraft and mutant bat visuals.
 - Retro title/start screen with animated starfield and a New Game transition.
-- Mobile virtual joystick and dedicated hold-to-fire button, plus desktop keyboard controls.
+- Touch-capable devices: virtual joystick and dedicated hold-to-fire button. Non-touch desktop: keyboard controls only.
 - Simultaneous movement and firing.
 - Coordinated V-shaped and staggered enemy formations with shared weaving movement.
 - Diver enemy behaviour.
