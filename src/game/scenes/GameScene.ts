@@ -6,6 +6,7 @@ import { EnemyProjectile, PlayerProjectile } from '../entities/Projectile';
 import { WaveDirector, type EnemyMovement } from '../systems/WaveDirector';
 import { ArcadeAudio } from '../systems/ArcadeAudio';
 import { CrystalPickup } from '../entities/CrystalPickup';
+import { HeartPickup } from '../entities/HeartPickup';
 import { WeaponSystem, type CrystalType } from '../systems/WeaponSystem';
 
 interface Enemy {
@@ -37,9 +38,12 @@ export class GameScene extends Phaser.Scene {
   private projectiles: PlayerProjectile[] = [];
   private enemyProjectiles: EnemyProjectile[] = [];
   private crystalPickups: Array<{ pickup: CrystalPickup; age: number }> = [];
+  private heartPickups: Array<{ pickup: HeartPickup; age: number }> = [];
   private readonly weaponSystem = new WeaponSystem();
-  private upgradeLabel!: Phaser.GameObjects.Text;
-  private crystalLabel!: Phaser.GameObjects.Text;
+  private upgradeIcons!: Phaser.GameObjects.Text[];
+  private upgradeBars!: Phaser.GameObjects.Graphics[];
+  private lastCrystalDropAt = -2000;
+  private lastHeartDropAt = -12000;
   private score = 0;
   private lives = 3;
   private firePointerId: number | null = null;
@@ -59,6 +63,9 @@ export class GameScene extends Phaser.Scene {
     this.projectiles = [];
     this.enemyProjectiles = [];
     this.crystalPickups = [];
+    this.heartPickups = [];
+    this.lastCrystalDropAt = -2000;
+    this.lastHeartDropAt = -12000;
     this.weaponSystem.reset();
     this.score = 0;
     this.lives = 3;
@@ -133,6 +140,7 @@ export class GameScene extends Phaser.Scene {
     this.updateEnemyProjectiles(delta);
     this.updateCrystalPickups(delta, time);
     this.refreshUpgradeHud();
+    this.updateHeartPickups(delta);
     this.updateEnemies(delta, time);
     this.spawnEnemies(time);
     this.updateFireButton();
@@ -178,12 +186,20 @@ export class GameScene extends Phaser.Scene {
       fontFamily: 'monospace', fontSize: '11px', color: '#e5e7eb', fontStyle: 'bold',
       letterSpacing: 1
     }).setOrigin(0.5).setDepth(16).setScrollFactor(0);
-    this.upgradeLabel = this.add.text(width - 14, 0, 'PWR  —', {
-      fontFamily: 'monospace', fontSize: '9px', color: '#a5f3fc', align: 'right'
-    }).setOrigin(1, 0.5).setDepth(16).setScrollFactor(0);
-    this.crystalLabel = this.add.text(width - 14, 0, 'LIFE  0/3', {
-      fontFamily: 'monospace', fontSize: '9px', color: '#d8b4fe', align: 'right'
-    }).setOrigin(1, 0.5).setDepth(16).setScrollFactor(0);
+    const powerUps: Array<{ type: CrystalType; icon: string }> = [
+      { type: 'green', icon: '✦' },
+      { type: 'red', icon: '✦' },
+      { type: 'blue', icon: '✦' },
+      { type: 'white', icon: '✦' }
+    ];
+    this.upgradeIcons = powerUps.map(({ type, icon }) => this.add.text(0, 0, icon, {
+      fontFamily: 'monospace', fontSize: '10px', color: this.powerUpColor(type), align: 'center'
+    }).setOrigin(0.5).setDepth(16).setScrollFactor(0));
+    this.upgradeBars = powerUps.map(({ type }) => {
+      const bar = this.add.graphics().setDepth(16).setScrollFactor(0);
+      bar.setData('type', type);
+      return bar;
+    });
     this.layoutFooter(width, this.scale.height);
   }
 
@@ -321,10 +337,19 @@ export class GameScene extends Phaser.Scene {
 
 
   private tryDropCrystal(x: number, y: number): void {
-    if (Phaser.Math.Between(1, 100) > 18) return;
-    const types: CrystalType[] = ['green', 'red', 'blue', 'white', 'purple'];
+    const now = this.time.now;
+    // At most one crystal every two seconds, with a lower per-kill chance.
+    if (now - this.lastCrystalDropAt < 2000 || Phaser.Math.Between(1, 100) > 10) return;
+    const types: CrystalType[] = ['green', 'red', 'blue', 'white'];
     const type = types[Phaser.Math.Between(0, types.length - 1)];
+    this.lastCrystalDropAt = now;
     this.crystalPickups.push({ pickup: new CrystalPickup(this, x, y, type), age: 0 });
+
+    // Extra lives are deliberately much rarer and have their own longer cooldown.
+    if (now - this.lastHeartDropAt >= 12000 && Phaser.Math.Between(1, 100) <= 2) {
+      this.lastHeartDropAt = now;
+      this.heartPickups.push({ pickup: new HeartPickup(this, x, y - 12), age: 0 });
+    }
   }
 
   private updateCrystalPickups(delta: number, time: number): void {
@@ -354,8 +379,57 @@ export class GameScene extends Phaser.Scene {
   }
 
   private refreshUpgradeHud(): void {
-    this.upgradeLabel.setText(`PWR  ${this.weaponSystem.activeSummary}`);
-    this.crystalLabel.setText(`LIFE  ${this.weaponSystem.extraLifeProgress}/3`);
+    const fractions = this.weaponSystem.remainingFractions;
+    const types: CrystalType[] = ['green', 'red', 'blue', 'white'];
+    const width = this.scale.width;
+    const right = width - 12;
+    const gap = 7;
+    const itemWidth = Math.min(34, (width * 0.32 - 24 - gap * 3) / 4);
+    const totalWidth = itemWidth * 4 + gap * 3;
+    const startX = right - totalWidth;
+    const top = this.scale.height - (this.touchControlsEnabled ? 54 : 72) + 15;
+    types.forEach((type, index) => {
+      const x = startX + index * (itemWidth + gap);
+      const fraction = fractions[type];
+      this.upgradeIcons[index].setPosition(x + itemWidth / 2, top - 4);
+      this.upgradeIcons[index].setAlpha(fraction > 0 ? 1 : 0.35);
+      const bar = this.upgradeBars[index];
+      bar.clear();
+      bar.lineStyle(1, 0xffffff, 0.95);
+      bar.strokeRect(x, top + 5, itemWidth, 7);
+      if (fraction > 0) {
+        bar.fillStyle(this.powerUpColorNumber(type), 1);
+        bar.fillRect(x + 1, top + 6, Math.max(0, (itemWidth - 2) * fraction), 5);
+      }
+    });
+  }
+
+  private powerUpColor(type: CrystalType): string {
+    return ({ green: '#4ade80', red: '#fb7185', blue: '#60a5fa', white: '#f8fafc' })[type];
+  }
+
+  private powerUpColorNumber(type: CrystalType): number {
+    return ({ green: 0x4ade80, red: 0xfb7185, blue: 0x60a5fa, white: 0xf8fafc })[type];
+  }
+
+  private updateHeartPickups(delta: number): void {
+    for (let index = this.heartPickups.length - 1; index >= 0; index -= 1) {
+      const entry = this.heartPickups[index];
+      entry.age += delta;
+      entry.pickup.update(delta);
+      if (entry.age >= 8000 || entry.pickup.sprite.y > this.scale.height + 24) {
+        entry.pickup.destroy();
+        this.heartPickups.splice(index, 1);
+        continue;
+      }
+      if (Phaser.Math.Distance.Between(this.ship.x, this.ship.y, entry.pickup.sprite.x, entry.pickup.sprite.y) < 30) {
+        entry.pickup.destroy();
+        this.heartPickups.splice(index, 1);
+        this.lives += 1;
+        this.livesLabel.setText(`LIVES  ${'♥ '.repeat(this.lives).trim()}`);
+        ArcadeAudio.menu();
+      }
+    }
   }
 
   private damageShip(): void {
@@ -481,8 +555,7 @@ export class GameScene extends Phaser.Scene {
     const centerY = top + footerHeight / 2;
     this.livesLabel.setPosition(16, centerY);
     this.levelLabel.setPosition(width * 0.485, centerY);
-    this.upgradeLabel.setPosition(width - 12, centerY - 12);
-    this.crystalLabel.setPosition(width - 12, centerY + 12);
+    this.refreshUpgradeHud();
   }
 
   private handleResize(gameSize: Phaser.Structs.Size): void {
