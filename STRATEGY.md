@@ -58,6 +58,7 @@ Movement and firing must work simultaneously, with generous touch areas, low inp
 - Player projectiles travel toward the top of the playfield.
 - Weapon configuration controls projectile count, spread, speed and fire cadence.
 - Enemy projectiles and collision attacks create threats the player can read and dodge.
+- Keep a visible level-progress bar on screen throughout each stage. Progress is based on completed authored waves/objectives, not elapsed time.
 - Score is awarded for enemy destruction and stage performance.
 
 ### Enemy family
@@ -276,4 +277,4 @@ For each milestone:
 
 ## 9. Immediate next action
 
-Complete M1 by closing the enemy combat model and validating the current start-to-game-over loop. Then build M2 crystals and weapon progression, followed by the authored five-stage campaign and `STAGE / READY? / GO!` introductions (M3), final boss and endings (M4), the cockpit start screen and wormhole launch sequence (M5), and full-run functional QA (M6). Keep additional v2 polish out of scope until the v1.0 release gate passes.
+Complete M1 by closing the enemy combat model and validating the current start-to-game-over loop. Start with aimed enemy shots and a brief attack telegraph, then add spread shots and dive-attack firing after playtesting. Then build M2 crystals and weapon progression, followed by the authored five-stage campaign and `STAGE / READY? / GO!` introductions (M3), final boss and endings (M4), the cockpit start screen and wormhole launch sequence (M5), and full-run functional QA (M6). Keep additional v2 polish out of scope until the v1.0 release gate passes.
