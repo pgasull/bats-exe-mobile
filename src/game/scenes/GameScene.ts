@@ -25,6 +25,7 @@ export class GameScene extends Phaser.Scene {
   private livesLabel!: Phaser.GameObjects.Text;
   private fireButton!: Phaser.GameObjects.Graphics;
   private fireLabel!: Phaser.GameObjects.Text;
+  private touchControlsEnabled = false;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd!: Record<string, Phaser.Input.Keyboard.Key>;
   private fireKey!: Phaser.Input.Keyboard.Key;
@@ -63,7 +64,8 @@ export class GameScene extends Phaser.Scene {
     this.createBackdrop(width, height);
     this.createHud(width);
     this.ship = new PlayerShip(this, width / 2, height - 190);
-    this.joystick = new VirtualJoystick(this);
+    this.touchControlsEnabled = this.sys.game.device.input.touch;
+    this.joystick = new VirtualJoystick(this, this.touchControlsEnabled);
     this.cursors = this.input.keyboard!.createCursorKeys();
     this.wasd = this.input.keyboard!.addKeys('W,A,S,D') as Record<string, Phaser.Input.Keyboard.Key>;
     this.fireKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
@@ -338,10 +340,13 @@ export class GameScene extends Phaser.Scene {
       color: '#f9a8d4',
       letterSpacing: 1
     }).setOrigin(0.5).setDepth(20);
+    this.fireButton.setVisible(this.touchControlsEnabled);
+    this.fireLabel.setVisible(this.touchControlsEnabled);
     this.drawFireButton(false);
   }
 
   private drawFireButton(active: boolean): void {
+    if (!this.touchControlsEnabled) return;
     const x = this.scale.width - 82;
     const y = this.scale.height - 104;
     this.fireButton.clear();
@@ -363,6 +368,7 @@ export class GameScene extends Phaser.Scene {
       this.scene.restart();
       return;
     }
+    if (!this.touchControlsEnabled) return;
     const x = this.scale.width - 82;
     const y = this.scale.height - 104;
     if (Phaser.Math.Distance.Between(pointer.x, pointer.y, x, y) <= 48) {
