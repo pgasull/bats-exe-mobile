@@ -278,3 +278,8 @@ For each milestone:
 ## 9. Immediate next action
 
 Continue M2 by playtesting crystal drop frequency and upgrade durations, then refine HUD feedback and verify all five effects on desktop and touch devices. M1 combat foundations still require its remaining enemy roster and full acceptance validation. Follow with the authored five-stage campaign and `STAGE / READY? / GO!` introductions (M3), final boss and endings (M4), the cockpit start screen and wormhole launch sequence (M5), and full-run functional QA (M6). Keep additional v2 polish out of scope until the v1.0 release gate passes.
+
+
+## UI feedback decisions — 2026-12-21
+- Crystal pickups now expire after 8 seconds rather than 10, based on playtest feedback.
+- Move run status into a fixed bottom HUD footer with a grey indie-style panel and borders: lives on the left, current level centred, and active ship power-ups plus purple life-charge progress on the right. Keep the top area focused on game identity and score.
