@@ -122,14 +122,14 @@ The project has a playable combat prototype with:
 - Procedural audio synthesis for menu and combat feedback/music.
 - PWA setup and automated GitHub Pages deployment.
 
-The prototype is **not yet v1.0 complete**. The current standard enemy attack is a simple vertical projectile with no telegraph or visual action before firing. A future guided-rocket attack is reserved as a boss mechanic; its visual treatment and cadence (initial idea: roughly every 10 seconds) remain to be designed. The broader enemy roster and additional attack patterns still need design, implementation and playtesting. Crystal pickups, weapon upgrades, the authored five-stage campaign, bonus rounds, final boss, victory/results flow and best-score persistence are also still pending.
+The prototype is **not yet v1.0 complete**. The current standard enemy attack is a simple vertical projectile with no telegraph or visual action before firing. A future guided-rocket attack is reserved as a boss mechanic; its visual treatment and cadence (initial idea: roughly every 10 seconds) remain to be designed. The broader enemy roster and additional attack patterns still need design, implementation and playtesting. Crystal pickups and initial weapon upgrades are now implemented as an early M2 increment; balancing and QA remain. The authored five-stage campaign, bonus rounds, final boss, victory/results flow and best-score persistence are still pending.
 
 The first entity display classes are separated into `src/game/entities/` (`PlayerShip`, `MutantBat` and `PlayerProjectile`). `GameScene` still coordinates much of movement, spawning, collision checks, score and input; further system extraction should happen incrementally alongside gameplay features.
 
 ## 10. v1.0 roadmap and release gate
 
 1. **M1 — Combat foundations and enemy behaviours:** complete enemy roster and attacks, telegraphs, reliable collisions and lifecycle.
-2. **M2 — Crystals and weapon progression:** five pickup effects, weapon state, HUD feedback and extra-life meter.
+2. **M2 — Crystals and weapon progression:** five pickup effects, weapon state, HUD feedback and extra-life meter. Initial implementation is in progress.
 3. **M3 — Five-stage campaign and bonus rounds:** authored waves, stage transitions with `STAGE / READY? / GO!` introductions, difficulty curve, bonus content and best score.
 4. **M4 — Final boss, victory and results:** multi-phase boss, victory/Game Over results and clean restart.
 5. **M5 — Title screen and launch cinematic:** spacecraft-cockpit start screen, one interactive `NEW GAME` control and an original 2D wormhole/warp sequence into gameplay.
