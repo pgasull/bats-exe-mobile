@@ -14,12 +14,20 @@ export class VirtualJoystick {
   private centerX = 0;
   private centerY = 0;
 
-  constructor(private readonly scene: Phaser.Scene) {
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly enabled = true
+  ) {
     this.graphics = scene.add.graphics().setDepth(20).setScrollFactor(0);
-    scene.input.on('pointerdown', this.handlePointerDown, this);
-    scene.input.on('pointermove', this.handlePointerMove, this);
-    scene.input.on('pointerup', this.handlePointerUp, this);
-    scene.input.on('gameout', this.reset, this);
+    this.graphics.setVisible(enabled);
+
+    if (enabled) {
+      scene.input.on('pointerdown', this.handlePointerDown, this);
+      scene.input.on('pointermove', this.handlePointerMove, this);
+      scene.input.on('pointerup', this.handlePointerUp, this);
+      scene.input.on('gameout', this.reset, this);
+    }
+
     this.layout();
   }
 
@@ -31,7 +39,7 @@ export class VirtualJoystick {
     const { width, height } = this.scene.scale;
     this.centerX = Math.max(76, Math.min(92, width * 0.22));
     this.centerY = height - Math.max(92, Math.min(112, height * 0.14));
-    this.draw();
+    if (this.enabled) this.draw();
   }
 
   destroy(): void {
@@ -83,6 +91,7 @@ export class VirtualJoystick {
   }
 
   private draw(): void {
+    if (!this.enabled) return;
     this.graphics.clear();
     this.graphics.fillStyle(0x9b8cff, 0.13);
     this.graphics.fillCircle(this.centerX, this.centerY, this.radius + 13);
