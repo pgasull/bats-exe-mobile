@@ -69,10 +69,11 @@ export class GameScene extends Phaser.Scene {
     this.lastShotAt = 0;
 
     const { width, height } = this.scale;
+    this.touchControlsEnabled = this.sys.game.device.input.touch;
     this.createBackdrop(width, height);
     this.createHud(width);
-    this.ship = new PlayerShip(this, width / 2, height - 190);
-    this.touchControlsEnabled = this.sys.game.device.input.touch;
+    const footerHeight = this.touchControlsEnabled ? 54 : 72;
+    this.ship = new PlayerShip(this, width / 2, height - footerHeight - 66);
     this.joystick = new VirtualJoystick(this, this.touchControlsEnabled);
     this.cursors = this.input.keyboard!.createCursorKeys();
     this.wasd = this.input.keyboard!.addKeys('W,A,S,D') as Record<string, Phaser.Input.Keyboard.Key>;
@@ -118,7 +119,7 @@ export class GameScene extends Phaser.Scene {
     this.ship.y = Phaser.Math.Clamp(
       this.ship.y + direction.y * this.shipSpeed * delta / 1000,
       112,
-      this.scale.height - 230
+      this.scale.height - (this.touchControlsEnabled ? 86 : 104)
     );
     this.ship.rotation = Phaser.Math.Linear(this.ship.rotation, direction.x * 0.18, 0.12);
 
@@ -151,19 +152,13 @@ export class GameScene extends Phaser.Scene {
       this.add.circle(x, y, radius, 0xded9ff, Phaser.Math.FloatBetween(0.2, 0.75));
     }
 
-    this.add.text(24, 82, 'SECTOR 01  //  DEEP SPACE', {
-      fontFamily: 'monospace',
-      fontSize: '9px',
-      color: '#777b9c',
-      letterSpacing: 1.5
-    }).setDepth(5);
   }
 
   private createHud(width: number): void {
-    this.add.text(22, 24, 'BATS.EXE', {
+    this.add.text(22, 27, 'BATS.EXE', {
       fontFamily: 'monospace',
-      fontSize: '23px',
-      color: '#f5f3ff',
+      fontSize: '13px',
+      color: '#c4b5fd',
       fontStyle: 'bold'
     }).setDepth(5);
 
@@ -456,7 +451,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private layoutFooter(width: number, height: number): void {
-    const footerHeight = 72;
+    const footerHeight = this.touchControlsEnabled ? 54 : 72;
     const top = height - footerHeight;
     this.footer.clear();
 
