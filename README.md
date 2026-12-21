@@ -60,7 +60,7 @@ The original DOS game is a creative and gameplay reference only. This project do
 | Device | Controls |
 |---|---|
 | Mobile / touch | Use the virtual joystick to move. Hold the fire button to shoot. |
-| Desktop | Move with **WASD** or the **arrow keys**. Hold **Space** to shoot. |
+| Desktop | Move with **WASD** or the **arrow keys**. Hold **Space** to shoot. Touch controls are hidden. |
 
 Movement and firing support simultaneous touch input, so you can steer and shoot at the same time.
 
@@ -80,7 +80,7 @@ BATS.EXE is built as a browser-native game: no backend or account is required fo
 
 ### Technical approach
 
-- **Mobile-first:** portrait orientation and touch controls are primary; keyboard controls remain available for desktop.
+- **Responsive input:** virtual joystick and FIRE button appear on touch-capable devices; desktop uses WASD/arrow keys and Space.
 - **Browser-native:** the game runs in the browser and is distributed as static assets.
 - **No game backend:** the current gameplay prototype does not require a server, database or user account.
 - **Progressively installable:** PWA configuration supports an installable experience; offline behaviour and device compatibility still need testing.
