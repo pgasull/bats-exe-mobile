@@ -459,13 +459,28 @@ export class GameScene extends Phaser.Scene {
     const footerHeight = 72;
     const top = height - footerHeight;
     this.footer.clear();
-    this.footer.fillStyle(0x292b35, 0.96);
+
+    // Bio Menace-inspired grey bevel: one solid status panel, not stacked HUD bars.
+    this.footer.fillStyle(0x242424, 1);
     this.footer.fillRect(0, top, width, footerHeight);
-    this.footer.lineStyle(2, 0x777b8a, 0.85);
-    this.footer.lineBetween(0, top, width, top);
-    this.footer.lineStyle(1, 0x4b4e5b, 0.9);
+    this.footer.fillStyle(0x777777, 1);
+    this.footer.fillRect(2, top + 2, width - 4, footerHeight - 4);
+
+    // Classic raised-panel highlights and inset lower/right edges.
+    this.footer.lineStyle(2, 0xb8b8b8, 1);
+    this.footer.lineBetween(2, top + 2, width - 3, top + 2);
+    this.footer.lineBetween(2, top + 2, 2, height - 3);
+    this.footer.lineStyle(2, 0x3b3b3b, 1);
+    this.footer.lineBetween(2, height - 2, width - 2, height - 2);
+    this.footer.lineBetween(width - 2, top + 2, width - 2, height - 2);
+
+    // Keep the existing three-column information hierarchy.
+    this.footer.lineStyle(1, 0x4a4a4a, 1);
     this.footer.lineBetween(width * 0.31, top + 13, width * 0.31, height - 13);
     this.footer.lineBetween(width * 0.66, top + 13, width * 0.66, height - 13);
+    this.footer.lineStyle(1, 0x999999, 0.9);
+    this.footer.lineBetween(width * 0.31 + 1, top + 13, width * 0.31 + 1, height - 13);
+    this.footer.lineBetween(width * 0.66 + 1, top + 13, width * 0.66 + 1, height - 13);
 
     const centerY = top + footerHeight / 2;
     this.livesLabel.setPosition(16, centerY);
