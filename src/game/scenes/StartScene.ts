@@ -21,17 +21,46 @@ export class StartScene extends Phaser.Scene {
     const coverScale = Math.max(width / cockpit.width, height / cockpit.height);
     cockpit.setScale(coverScale);
 
-    // The NEW GAME artwork is part of the background image. This invisible
-    // hit target keeps the control tactile without drawing a second button.
+    // Overlay live text on the cockpit's physical console panel.
+    const buttonY = height * 0.795;
+    const hint = this.add.text(width / 2, buttonY - height * 0.055, 'FLIGHT COMPUTER READY', {
+      fontFamily: 'monospace',
+      fontSize: `${Math.max(10, Math.min(15, width * 0.032))}px`,
+      color: '#9adcf5',
+      letterSpacing: 3,
+      align: 'center'
+    }).setOrigin(0.5).setAlpha(0.9);
+
+    const buttonLabel = this.add.text(width / 2, buttonY, '▶  NEW GAME', {
+      fontFamily: 'monospace',
+      fontSize: `${Math.max(20, Math.min(30, width * 0.065))}px`,
+      fontStyle: 'bold',
+      color: '#ffffff',
+      stroke: '#251044',
+      strokeThickness: 4,
+      shadow: { offsetX: 0, offsetY: 0, color: '#bd68ff', blur: 14, fill: true },
+      align: 'center'
+    }).setOrigin(0.5);
+
     const buttonHitTarget = this.add.rectangle(
       width / 2,
-      height * 0.795,
-      width * 0.62,
-      height * 0.105,
+      buttonY,
+      width * 0.72,
+      height * 0.11,
       0xffffff,
       0.001
     ).setInteractive({ useHandCursor: true });
 
+    buttonHitTarget.on('pointerover', () => {
+      buttonLabel.setScale(1.06);
+      buttonLabel.setColor('#e8d2ff');
+      hint.setColor('#d6b7ff');
+    });
+    buttonHitTarget.on('pointerout', () => {
+      buttonLabel.setScale(1);
+      buttonLabel.setColor('#ffffff');
+      hint.setColor('#9adcf5');
+    });
     buttonHitTarget.on('pointerdown', this.beginGame, this);
     this.input.keyboard?.on('keydown-SPACE', this.beginGame, this);
     this.input.keyboard?.on('keydown-ENTER', this.beginGame, this);
