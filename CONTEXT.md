@@ -118,11 +118,11 @@ The project has a playable combat prototype with:
 - Simultaneous movement and firing.
 - Coordinated V-shaped and staggered enemy formations with shared weaving movement.
 - Diver enemy behaviour.
-- Player projectiles, telegraphed aimed enemy shots, diver fan-shot attacks, enemy hits, score, three lives, damage feedback and game-over/restart.
+- Player projectiles and standard enemy shots that travel vertically downward without a pre-shot visual cue; enemy hits, score, three lives, damage feedback and game-over/restart.
 - Procedural audio synthesis for menu and combat feedback/music.
 - PWA setup and automated GitHub Pages deployment.
 
-The prototype is **not yet v1.0 complete**. The first enemy-attack increment is implemented: enemies telegraph before firing aimed shots, while diver enemies fire a three-shot fan. The broader enemy roster and additional attack patterns still need design, implementation and playtesting. Crystal pickups, weapon upgrades, the authored five-stage campaign, bonus rounds, final boss, victory/results flow and best-score persistence are also still pending.
+The prototype is **not yet v1.0 complete**. The current standard enemy attack is a simple vertical projectile with no telegraph or visual action before firing. A future guided-rocket attack is reserved as a boss mechanic; its visual treatment and cadence (initial idea: roughly every 10 seconds) remain to be designed. The broader enemy roster and additional attack patterns still need design, implementation and playtesting. Crystal pickups, weapon upgrades, the authored five-stage campaign, bonus rounds, final boss, victory/results flow and best-score persistence are also still pending.
 
 The first entity display classes are separated into `src/game/entities/` (`PlayerShip`, `MutantBat` and `PlayerProjectile`). `GameScene` still coordinates much of movement, spawning, collision checks, score and input; further system extraction should happen incrementally alongside gameplay features.
 
