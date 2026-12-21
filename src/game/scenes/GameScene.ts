@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { VirtualJoystick } from '../../controls/VirtualJoystick';
 import { PlayerShip } from '../entities/PlayerShip';
 import { MutantBat } from '../entities/MutantBat';
-import { PlayerProjectile } from '../entities/Projectile';
+import { EnemyProjectile, PlayerProjectile } from '../entities/Projectile';
 import { WaveDirector, type EnemyMovement } from '../systems/WaveDirector';
 import { ArcadeAudio } from '../systems/ArcadeAudio';
 
@@ -14,6 +14,8 @@ interface Enemy {
   speed: number;
   phase: number;
   movement: EnemyMovement;
+  nextShotAt: number;
+  telegraphing: boolean;
 }
 
 export class GameScene extends Phaser.Scene {
@@ -29,6 +31,7 @@ export class GameScene extends Phaser.Scene {
   private enemies: Enemy[] = [];
   private readonly waveDirector = new WaveDirector();
   private projectiles: PlayerProjectile[] = [];
+  private enemyProjectiles: EnemyProjectile[] = [];
   private score = 0;
   private lives = 3;
   private firePointerId: number | null = null;
@@ -47,6 +50,7 @@ export class GameScene extends Phaser.Scene {
     // A scene restart reuses this instance, so reset every piece of run state.
     this.enemies = [];
     this.projectiles = [];
+    this.enemyProjectiles = [];
     this.score = 0;
     this.lives = 3;
     this.firePointerId = null;
@@ -113,7 +117,8 @@ export class GameScene extends Phaser.Scene {
       this.fireShot(time);
     }
     this.updateProjectiles(delta);
-    this.updateEnemies(delta);
+    this.updateEnemyProjectiles(delta);
+    this.updateEnemies(delta, time);
     this.spawnEnemies(time);
     this.updateFireButton();
 
@@ -176,7 +181,9 @@ export class GameScene extends Phaser.Scene {
         baseY: spawn.y,
         speed: spawn.speed,
         phase: spawn.phase,
-        movement: spawn.movement
+        movement: spawn.movement,
+        nextShotAt: time + 1800 + Phaser.Math.Between(0, 900),
+        telegraphing: false
       });
     }
 
@@ -224,7 +231,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private updateEnemies(delta: number): void {
+  private updateEnemies(delta: number, time: number): void {
     for (let index = this.enemies.length - 1; index >= 0; index -= 1) {
       const enemy = this.enemies[index];
       enemy.age += delta / 1000;
@@ -243,6 +250,17 @@ export class GameScene extends Phaser.Scene {
         enemy.sprite.x = enemy.baseX + formationSway * 64;
         enemy.sprite.rotation = formationSway * 0.16;
       }
+      if (time >= enemy.nextShotAt - 450 && !enemy.telegraphing) {
+        enemy.telegraphing = true;
+        enemy.sprite.setAlpha(0.45);
+      }
+      if (time >= enemy.nextShotAt) {
+        this.fireEnemyShot(enemy.sprite.x, enemy.sprite.y);
+        enemy.telegraphing = false;
+        enemy.sprite.setAlpha(1);
+        enemy.nextShotAt = time + 2600 + Phaser.Math.Between(0, 900);
+      }
+
       const distance = Phaser.Math.Distance.Between(
         this.ship.x, this.ship.y, enemy.sprite.x, enemy.sprite.y
       );
@@ -254,6 +272,30 @@ export class GameScene extends Phaser.Scene {
       } else if (enemy.sprite.y > this.scale.height + 35) {
         enemy.sprite.destroy();
         this.enemies.splice(index, 1);
+      }
+    }
+  }
+
+  private fireEnemyShot(x: number, y: number): void {
+    const direction = new Phaser.Math.Vector2(this.ship.x - x, this.ship.y - y).normalize();
+    this.enemyProjectiles.push(new EnemyProjectile(this, x, y, direction.x, direction.y));
+  }
+
+  private updateEnemyProjectiles(delta: number): void {
+    for (let index = this.enemyProjectiles.length - 1; index >= 0; index -= 1) {
+      const projectile = this.enemyProjectiles[index];
+      projectile.update(delta);
+      if (projectile.isOutsidePlayfield(this.scale.width, this.scale.height)) {
+        projectile.destroy();
+        this.enemyProjectiles.splice(index, 1);
+        continue;
+      }
+      if (Phaser.Math.Distance.Between(
+        this.ship.x, this.ship.y, projectile.sprite.x, projectile.sprite.y
+      ) < 19) {
+        projectile.destroy();
+        this.enemyProjectiles.splice(index, 1);
+        this.damageShip();
       }
     }
   }
