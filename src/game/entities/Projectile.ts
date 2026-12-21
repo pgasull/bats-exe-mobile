@@ -3,10 +3,15 @@ import Phaser from 'phaser';
 /** Player projectile display object and its movement speed. */
 export class PlayerProjectile {
   readonly sprite: Phaser.GameObjects.Arc;
-  readonly speed = 560;
-
-  constructor(scene: Phaser.Scene, x: number, y: number) {
-    this.sprite = scene.add.circle(x, y, 4, 0x67e8f9).setDepth(9);
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    radius = 4,
+    private readonly speed = 560
+  ) {
+    this.sprite = scene.add.circle(x, y, radius, 0x67e8f9).setDepth(9);
+    if (radius > 4) this.sprite.setStrokeStyle(2, 0xffffff, 0.95);
   }
 
   update(delta: number): void {
