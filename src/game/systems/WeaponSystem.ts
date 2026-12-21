@@ -1,31 +1,21 @@
-export type CrystalType = 'green' | 'red' | 'blue' | 'white' | 'purple';
+export type CrystalType = 'green' | 'red' | 'blue' | 'white';
 
 interface TimedUpgrade {
   expiresAt: number;
 }
 
 const UPGRADE_DURATION_MS = 9000;
-const EXTRA_LIFE_CRYSTALS = 3;
 
 export class WeaponSystem {
   private readonly upgrades = new Map<Exclude<CrystalType, 'purple'>, TimedUpgrade>();
-  private extraLifeCharge = 0;
 
   collect(type: CrystalType, now: number): boolean {
-    if (type === 'purple') {
-      this.extraLifeCharge += 1;
-      if (this.extraLifeCharge >= EXTRA_LIFE_CRYSTALS) {
-        this.extraLifeCharge -= EXTRA_LIFE_CRYSTALS;
-        return true;
-      }
-      return false;
-    }
-
     this.upgrades.set(type, { expiresAt: now + UPGRADE_DURATION_MS });
     return false;
   }
 
   update(now: number): void {
+    this.lastUpdatedAt = now;
     for (const [type, upgrade] of this.upgrades) {
       if (now >= upgrade.expiresAt) this.upgrades.delete(type);
     }
@@ -51,17 +41,24 @@ export class WeaponSystem {
     return this.upgrades.has('blue') ? 0.55 : 1;
   }
 
-  get extraLifeProgress(): number {
-    return this.extraLifeCharge;
+  get remainingFractions(): Record<CrystalType, number> {
+    const now = this.lastUpdatedAt;
+    return {
+      green: this.remainingFraction('green', now),
+      red: this.remainingFraction('red', now),
+      blue: this.remainingFraction('blue', now),
+      white: this.remainingFraction('white', now)
+    };
   }
 
-  get activeSummary(): string {
-    const active = [...this.upgrades.keys()].map((type) => type.toUpperCase());
-    return active.length ? active.join('  ') : '—';
+  private lastUpdatedAt = 0;
+
+  private remainingFraction(type: Exclude<CrystalType, 'purple'>, now: number): number {
+    const upgrade = this.upgrades.get(type);
+    return upgrade ? Math.max(0, Math.min(1, (upgrade.expiresAt - now) / UPGRADE_DURATION_MS)) : 0;
   }
 
   reset(): void {
     this.upgrades.clear();
-    this.extraLifeCharge = 0;
   }
 }
