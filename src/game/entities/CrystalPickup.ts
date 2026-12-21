@@ -6,7 +6,6 @@ const CRYSTAL_COLORS: Record<CrystalType, number> = {
   red: 0xfb7185,
   blue: 0x60a5fa,
   white: 0xf8fafc,
-  purple: 0xc084fc
 };
 
 /** A falling crystal pickup. Lifetime and collection are managed by GameScene. */
