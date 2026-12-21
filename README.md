@@ -44,9 +44,9 @@ The original DOS game is a creative and gameplay reference only. This project do
 - Progressive Web App configuration and GitHub Pages deployment workflow.
 
 ### Planned for v1.0
-- Complete enemy roster, enemy projectiles and readable attack telegraphs.
+- Complete enemy roster, enemy projectiles and readable attack telegraphs (first aimed-shot increment being added).
 - Five coloured crystal pickups and weapon upgrades.
-- Authored waves and five-stage campaign with bonus rounds and `STAGE / READY? / GO!` introductions.
+- Authored waves and five-stage campaign with bonus rounds, a persistent level-progress bar and `STAGE / READY? / GO!` introductions.
 - Final multi-phase boss.
 - Victory/results flow, best-score persistence and complete restart loop.
 - Cockpit-style title screen and original wormhole/warp launch animation.
