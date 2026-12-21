@@ -118,7 +118,7 @@ export class GameScene extends Phaser.Scene {
     this.ship.y = Phaser.Math.Clamp(
       this.ship.y + direction.y * this.shipSpeed * delta / 1000,
       112,
-      this.scale.height - 155
+      this.scale.height - 230
     );
     this.ship.rotation = Phaser.Math.Linear(this.ship.rotation, direction.x * 0.18, 0.12);
 
@@ -175,7 +175,7 @@ export class GameScene extends Phaser.Scene {
     }).setOrigin(1, 0).setDepth(5);
 
     this.footer = this.add.graphics().setDepth(15).setScrollFactor(0);
-    this.livesLabel = this.add.text(16, 0, '♥ ♥ ♥', {
+    this.livesLabel = this.add.text(16, 0, 'LIVES  ♥ ♥ ♥', {
       fontFamily: 'monospace', fontSize: '12px', color: '#fb7185', fontStyle: 'bold'
     }).setOrigin(0, 0.5).setDepth(16).setScrollFactor(0);
     this.levelLabel = this.add.text(width / 2, 0, 'LEVEL 01', {
@@ -351,7 +351,7 @@ export class GameScene extends Phaser.Scene {
         this.crystalPickups.splice(index, 1);
         ArcadeAudio.menu();
         if (gainedLife) this.lives += 1;
-        this.livesLabel.setText(`${'♥ '.repeat(this.lives).trim() || '—'}`);
+        this.livesLabel.setText(`LIVES  ${'♥ '.repeat(this.lives).trim() || '—'}`);
         this.refreshUpgradeHud();
       }
     }
