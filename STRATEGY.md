@@ -283,3 +283,9 @@ Continue M2 by playtesting crystal drop frequency and upgrade durations, then re
 ## UI feedback decisions — 2026-12-21
 - Crystal pickups now expire after 8 seconds rather than 10, based on playtest feedback.
 - Move run status into a fixed bottom HUD footer with a grey indie-style panel and borders: lives on the left, current level centred, and active ship power-ups plus purple life-charge progress on the right. Keep the top area focused on game identity and score.
+
+
+## Mobile UI refinement — 2026-12-21
+- Reduce mobile footer height while preserving the single-bar three-column HUD; desktop retains the larger footer.
+- Expand ship movement range downwards to remove the unnecessary invisible bottom margin.
+- Reserve prominent BATS.EXE branding for the cockpit start screen; use a small in-game label and remove the sector subtitle.
