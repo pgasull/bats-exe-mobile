@@ -24,6 +24,8 @@ export class GameScene extends Phaser.Scene {
   private ship!: Phaser.GameObjects.Container;
   private scoreLabel!: Phaser.GameObjects.Text;
   private livesLabel!: Phaser.GameObjects.Text;
+  private footer!: Phaser.GameObjects.Graphics;
+  private levelLabel!: Phaser.GameObjects.Text;
   private fireButton!: Phaser.GameObjects.Graphics;
   private fireLabel!: Phaser.GameObjects.Text;
   private touchControlsEnabled = false;
@@ -172,18 +174,21 @@ export class GameScene extends Phaser.Scene {
       align: 'right'
     }).setOrigin(1, 0).setDepth(5);
 
-    this.livesLabel = this.add.text(24, 49, 'HULL  ♥ ♥ ♥', {
-      fontFamily: 'monospace',
-      fontSize: '11px',
-      color: '#fb7185'
-    }).setDepth(5);
-
-    this.upgradeLabel = this.add.text(24, 68, 'WEAPON  —', {
-      fontFamily: 'monospace', fontSize: '9px', color: '#a5f3fc'
-    }).setDepth(5);
-    this.crystalLabel = this.add.text(24, 82, 'LIFE CHARGE  0/3', {
-      fontFamily: 'monospace', fontSize: '9px', color: '#d8b4fe'
-    }).setDepth(5);
+    this.footer = this.add.graphics().setDepth(15).setScrollFactor(0);
+    this.livesLabel = this.add.text(16, 0, '♥ ♥ ♥', {
+      fontFamily: 'monospace', fontSize: '12px', color: '#fb7185', fontStyle: 'bold'
+    }).setOrigin(0, 0.5).setDepth(16).setScrollFactor(0);
+    this.levelLabel = this.add.text(width / 2, 0, 'LEVEL 01', {
+      fontFamily: 'monospace', fontSize: '11px', color: '#e5e7eb', fontStyle: 'bold',
+      letterSpacing: 1
+    }).setOrigin(0.5).setDepth(16).setScrollFactor(0);
+    this.upgradeLabel = this.add.text(width - 14, 0, 'PWR  —', {
+      fontFamily: 'monospace', fontSize: '9px', color: '#a5f3fc', align: 'right'
+    }).setOrigin(1, 0.5).setDepth(16).setScrollFactor(0);
+    this.crystalLabel = this.add.text(width - 14, 0, 'LIFE  0/3', {
+      fontFamily: 'monospace', fontSize: '9px', color: '#d8b4fe', align: 'right'
+    }).setOrigin(1, 0.5).setDepth(16).setScrollFactor(0);
+    this.layoutFooter(width, this.scale.height);
   }
 
   private spawnEnemies(time: number): void {
@@ -332,7 +337,7 @@ export class GameScene extends Phaser.Scene {
       entry.age += delta;
       entry.pickup.update(delta);
 
-      if (entry.age >= 10000 || entry.pickup.sprite.y > this.scale.height + 24) {
+      if (entry.age >= 8000 || entry.pickup.sprite.y > this.scale.height + 24) {
         entry.pickup.destroy();
         this.crystalPickups.splice(index, 1);
         continue;
@@ -346,15 +351,15 @@ export class GameScene extends Phaser.Scene {
         this.crystalPickups.splice(index, 1);
         ArcadeAudio.menu();
         if (gainedLife) this.lives += 1;
-        this.livesLabel.setText(`HULL  ${'♥ '.repeat(this.lives).trim() || '—'}`);
+        this.livesLabel.setText(`${'♥ '.repeat(this.lives).trim() || '—'}`);
         this.refreshUpgradeHud();
       }
     }
   }
 
   private refreshUpgradeHud(): void {
-    this.upgradeLabel.setText(`WEAPON  ${this.weaponSystem.activeSummary}`);
-    this.crystalLabel.setText(`LIFE CHARGE  ${this.weaponSystem.extraLifeProgress}/3`);
+    this.upgradeLabel.setText(`PWR  ${this.weaponSystem.activeSummary}`);
+    this.crystalLabel.setText(`LIFE  ${this.weaponSystem.extraLifeProgress}/3`);
   }
 
   private damageShip(): void {
@@ -362,7 +367,7 @@ export class GameScene extends Phaser.Scene {
     ArcadeAudio.hit();
     this.lives -= 1;
     this.invulnerableUntil = this.time.now + 1250;
-    this.livesLabel.setText(`HULL  ${'♥ '.repeat(this.lives).trim() || '—'}`);
+    this.livesLabel.setText(`${'♥ '.repeat(this.lives).trim() || '—'}`);
     if (this.lives <= 0) {
       ArcadeAudio.explosion();
       this.showGameOver();
@@ -372,7 +377,7 @@ export class GameScene extends Phaser.Scene {
   private createFireButton(): void {
     this.fireButton = this.add.graphics().setDepth(20).setScrollFactor(0);
     const x = this.scale.width - 82;
-    const y = this.scale.height - 104;
+    const y = this.scale.height - 158;
     this.fireLabel = this.add.text(x, y + 51, 'FIRE', {
       fontFamily: 'monospace',
       fontSize: '9px',
@@ -387,7 +392,7 @@ export class GameScene extends Phaser.Scene {
   private drawFireButton(active: boolean): void {
     if (!this.touchControlsEnabled) return;
     const x = this.scale.width - 82;
-    const y = this.scale.height - 104;
+    const y = this.scale.height - 158;
     this.fireButton.clear();
     this.fireButton.fillStyle(0xf472b6, active ? 0.32 : 0.16);
     this.fireButton.fillCircle(x, y, 42);
@@ -409,7 +414,7 @@ export class GameScene extends Phaser.Scene {
     }
     if (!this.touchControlsEnabled) return;
     const x = this.scale.width - 82;
-    const y = this.scale.height - 104;
+    const y = this.scale.height - 158;
     if (Phaser.Math.Distance.Between(pointer.x, pointer.y, x, y) <= 48) {
       this.firePointerId = pointer.id;
       this.firing = true;
@@ -450,10 +455,30 @@ export class GameScene extends Phaser.Scene {
       }).setOrigin(0.5).setDepth(31);
   }
 
+  private layoutFooter(width: number, height: number): void {
+    const footerHeight = 72;
+    const top = height - footerHeight;
+    this.footer.clear();
+    this.footer.fillStyle(0x292b35, 0.96);
+    this.footer.fillRect(0, top, width, footerHeight);
+    this.footer.lineStyle(2, 0x777b8a, 0.85);
+    this.footer.lineBetween(0, top, width, top);
+    this.footer.lineStyle(1, 0x4b4e5b, 0.9);
+    this.footer.lineBetween(width * 0.31, top + 13, width * 0.31, height - 13);
+    this.footer.lineBetween(width * 0.66, top + 13, width * 0.66, height - 13);
+
+    const centerY = top + footerHeight / 2;
+    this.livesLabel.setPosition(16, centerY);
+    this.levelLabel.setPosition(width * 0.485, centerY);
+    this.upgradeLabel.setPosition(width - 12, centerY - 12);
+    this.crystalLabel.setPosition(width - 12, centerY + 12);
+  }
+
   private handleResize(gameSize: Phaser.Structs.Size): void {
     this.joystick.layout();
     this.scoreLabel.setPosition(gameSize.width - 22, 27);
-    this.fireLabel.setPosition(gameSize.width - 82, gameSize.height - 53);
+    this.fireLabel.setPosition(gameSize.width - 82, gameSize.height - 107);
+    this.layoutFooter(gameSize.width, gameSize.height);
     this.drawFireButton(this.firing);
   }
 }
