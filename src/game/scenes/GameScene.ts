@@ -255,7 +255,7 @@ export class GameScene extends Phaser.Scene {
         enemy.sprite.setAlpha(0.45);
       }
       if (time >= enemy.nextShotAt) {
-        this.fireEnemyShot(enemy.sprite.x, enemy.sprite.y);
+        this.fireEnemyAttack(enemy);
         enemy.telegraphing = false;
         enemy.sprite.setAlpha(1);
         enemy.nextShotAt = time + 2600 + Phaser.Math.Between(0, 900);
@@ -276,9 +276,25 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private fireEnemyShot(x: number, y: number): void {
+  private fireEnemyAttack(enemy: Enemy): void {
+    const x = enemy.sprite.x;
+    const y = enemy.sprite.y;
     const direction = new Phaser.Math.Vector2(this.ship.x - x, this.ship.y - y).normalize();
-    this.enemyProjectiles.push(new EnemyProjectile(this, x, y, direction.x, direction.y));
+
+    if (enemy.movement === 'diver') {
+      // Divers fire a readable three-shot fan instead of the standard aimed shot.
+      for (const angle of [-0.24, 0, 0.24]) {
+        const shotDirection = direction.clone().rotate(angle);
+        this.enemyProjectiles.push(
+          new EnemyProjectile(this, x, y, shotDirection.x, shotDirection.y)
+        );
+      }
+      return;
+    }
+
+    this.enemyProjectiles.push(
+      new EnemyProjectile(this, x, y, direction.x, direction.y)
+    );
   }
 
   private updateEnemyProjectiles(delta: number): void {
