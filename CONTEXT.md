@@ -170,3 +170,10 @@ Only after the v1.0 gameplay and presentation release gate:
 ## Latest UI feedback — 2026-12-21
 - Playtest feedback: crystal visibility, weapon effects and HUD readability are good. Shorten pickup lifetime from 10 to 8 seconds.
 - Consolidate run HUD into a grey, bordered bottom footer: lives left, level centred, ship power-ups and purple life-charge on the right. Keep touch controls above the footer.
+
+
+## Mobile HUD and title refinement — 2026-12-21
+- Touch-device footer height is 54px; desktop footer remains 72px. Existing three-column footer organisation is unchanged.
+- Player ship can move lower, closer to the footer, removing the previous excessive invisible bottom margin.
+- In-game BATS.EXE label is small (13px, matching score) and the sector subtitle is removed.
+- Cockpit start screen carries the larger vintage sci-fi BATS.EXE title treatment.
