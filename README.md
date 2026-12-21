@@ -46,7 +46,7 @@ The original DOS game is a creative and gameplay reference only. This project do
 
 ### Planned for v1.0
 - Expand the enemy roster and attack patterns; standard enemy fire travels vertically downward without a pre-shot visual cue.
-- Five coloured crystal pickups and weapon upgrades.
+- Crystal drops, collection and five weapon upgrade families (initial implementation; balancing and QA ongoing).
 - Authored waves and five-stage campaign with bonus rounds, a persistent level-progress bar and `STAGE / READY? / GO!` introductions.
 - Final multi-phase boss.
 - Victory/results flow, best-score persistence and complete restart loop.
