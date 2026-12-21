@@ -289,3 +289,12 @@ Continue M2 by playtesting crystal drop frequency and upgrade durations, then re
 - Reduce mobile footer height while preserving the single-bar three-column HUD; desktop retains the larger footer.
 - Expand ship movement range downwards to remove the unnecessary invisible bottom margin.
 - Reserve prominent BATS.EXE branding for the cockpit start screen; use a small in-game label and remove the sector subtitle.
+
+
+## Power-up and drop tuning — 2026-12-21
+- Retain four timed crystal upgrades (green, red, blue, white), each lasting 9 seconds and refreshed by collecting the same colour again.
+- Show four compact icon-and-outline bars in the footer; each bar drains in real time. Remove colour-name labels.
+- Remove purple crystals and the accumulated-life meter.
+- Add a separate, rare heart pickup that grants one extra life immediately.
+- Reduce crystal drop chance from 18% to 10% per enemy kill and enforce a minimum 2-second interval between crystal drops.
+- Heart drop is independent: 1% chance per enemy kill with a 12-second minimum interval. Crystal and heart pickups expire after 8 seconds.
