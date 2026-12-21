@@ -134,7 +134,7 @@ The v1.0 roadmap is organised around a complete playable run. Existing prototype
 - `npm run typecheck` and `npm run build` pass.
 
 ### M2 — Crystals and weapon progression
-**Status: not started.**
+**Status: in progress.** The first implementation increment adds falling crystal drops, collection/expiry, timed weapon effects and the purple extra-life meter. Balance and full QA remain open.
 
 - Implement all five crystal effect families.
 - Add pickup spawn/drop rules, collection, expiry and cleanup.
@@ -277,4 +277,4 @@ For each milestone:
 
 ## 9. Immediate next action
 
-Complete M1 by closing the enemy combat model and validating the current start-to-game-over loop. Validate the implemented aimed shots and diver fan-shot pattern through playtesting, then add further enemy archetypes and attack patterns. Then build M2 crystals and weapon progression, followed by the authored five-stage campaign and `STAGE / READY? / GO!` introductions (M3), final boss and endings (M4), the cockpit start screen and wormhole launch sequence (M5), and full-run functional QA (M6). Keep additional v2 polish out of scope until the v1.0 release gate passes.
+Continue M2 by playtesting crystal drop frequency and upgrade durations, then refine HUD feedback and verify all five effects on desktop and touch devices. M1 combat foundations still require its remaining enemy roster and full acceptance validation. Follow with the authored five-stage campaign and `STAGE / READY? / GO!` introductions (M3), final boss and endings (M4), the cockpit start screen and wormhole launch sequence (M5), and full-run functional QA (M6). Keep additional v2 polish out of scope until the v1.0 release gate passes.
