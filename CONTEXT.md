@@ -177,3 +177,12 @@ Only after the v1.0 gameplay and presentation release gate:
 - Player ship can move lower, closer to the footer, removing the previous excessive invisible bottom margin.
 - In-game BATS.EXE label is small (13px, matching score) and the sector subtitle is removed.
 - Cockpit start screen carries the larger vintage sci-fi BATS.EXE title treatment.
+
+
+## Power-up and drop tuning — 2026-12-21
+- Retain four timed crystal upgrades (green, red, blue, white), each lasting 9 seconds and refreshed by collecting the same colour again.
+- Show four compact icon-and-outline bars in the footer; each bar drains in real time. Remove colour-name labels.
+- Remove purple crystals and the accumulated-life meter.
+- Add a separate, rare heart pickup that grants one extra life immediately.
+- Reduce crystal drop chance from 18% to 10% per enemy kill and enforce a minimum 2-second interval between crystal drops.
+- Heart drop is independent: 1% chance per enemy kill with a 12-second minimum interval. Crystal and heart pickups expire after 8 seconds.
