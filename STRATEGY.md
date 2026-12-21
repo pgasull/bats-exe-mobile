@@ -1,6 +1,6 @@
 # BATS.EXE — Gameplay Strategy & Roadmap
 
-Last updated: 2026-12-20
+Last updated: 2026-12-21
 
 ## 1. Strategic direction
 
@@ -121,7 +121,7 @@ The v1.0 roadmap is organised around a complete playable run. Existing prototype
 **Status: in progress.** The basic movement/shooting loop, formations, diver behaviour, score, lives, damage feedback, start screen, restart flow and procedural audio exist. Complete the enemy combat model and verify it is robust.
 
 - Finish the core enemy roster needed by the five-stage campaign.
-- Add enemy projectiles and readable attack telegraphs.
+- Expand enemy projectile patterns beyond the implemented telegraphed aimed shots and diver three-shot fan.
 - Establish enemy health, damage and destruction rules consistently.
 - Ensure player/enemy/projectile lifecycle and cleanup are reliable.
 
@@ -277,4 +277,4 @@ For each milestone:
 
 ## 9. Immediate next action
 
-Complete M1 by closing the enemy combat model and validating the current start-to-game-over loop. Start with aimed enemy shots and a brief attack telegraph, then add spread shots and dive-attack firing after playtesting. Then build M2 crystals and weapon progression, followed by the authored five-stage campaign and `STAGE / READY? / GO!` introductions (M3), final boss and endings (M4), the cockpit start screen and wormhole launch sequence (M5), and full-run functional QA (M6). Keep additional v2 polish out of scope until the v1.0 release gate passes.
+Complete M1 by closing the enemy combat model and validating the current start-to-game-over loop. Validate the implemented aimed shots and diver fan-shot pattern through playtesting, then add further enemy archetypes and attack patterns. Then build M2 crystals and weapon progression, followed by the authored five-stage campaign and `STAGE / READY? / GO!` introductions (M3), final boss and endings (M4), the cockpit start screen and wormhole launch sequence (M5), and full-run functional QA (M6). Keep additional v2 polish out of scope until the v1.0 release gate passes.
