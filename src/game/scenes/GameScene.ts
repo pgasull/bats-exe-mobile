@@ -15,7 +15,6 @@ interface Enemy {
   phase: number;
   movement: EnemyMovement;
   nextShotAt: number;
-  telegraphing: boolean;
 }
 
 export class GameScene extends Phaser.Scene {
@@ -185,7 +184,6 @@ export class GameScene extends Phaser.Scene {
         phase: spawn.phase,
         movement: spawn.movement,
         nextShotAt: time + 1800 + Phaser.Math.Between(0, 900),
-        telegraphing: false
       });
     }
 
@@ -252,14 +250,8 @@ export class GameScene extends Phaser.Scene {
         enemy.sprite.x = enemy.baseX + formationSway * 64;
         enemy.sprite.rotation = formationSway * 0.16;
       }
-      if (time >= enemy.nextShotAt - 450 && !enemy.telegraphing) {
-        enemy.telegraphing = true;
-        enemy.sprite.setAlpha(0.45);
-      }
       if (time >= enemy.nextShotAt) {
         this.fireEnemyAttack(enemy);
-        enemy.telegraphing = false;
-        enemy.sprite.setAlpha(1);
         enemy.nextShotAt = time + 2600 + Phaser.Math.Between(0, 900);
       }
 
@@ -279,23 +271,9 @@ export class GameScene extends Phaser.Scene {
   }
 
   private fireEnemyAttack(enemy: Enemy): void {
-    const x = enemy.sprite.x;
-    const y = enemy.sprite.y;
-    const direction = new Phaser.Math.Vector2(this.ship.x - x, this.ship.y - y).normalize();
-
-    if (enemy.movement === 'diver') {
-      // Divers fire a readable three-shot fan instead of the standard aimed shot.
-      for (const angle of [-0.24, 0, 0.24]) {
-        const shotDirection = direction.clone().rotate(angle);
-        this.enemyProjectiles.push(
-          new EnemyProjectile(this, x, y, shotDirection.x, shotDirection.y)
-        );
-      }
-      return;
-    }
-
+    // Regular enemy fire is always vertical; aimed homing rockets are a future boss attack.
     this.enemyProjectiles.push(
-      new EnemyProjectile(this, x, y, direction.x, direction.y)
+      new EnemyProjectile(this, enemy.sprite.x, enemy.sprite.y)
     );
   }
 
