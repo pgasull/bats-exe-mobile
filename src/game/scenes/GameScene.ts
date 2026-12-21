@@ -187,9 +187,9 @@ export class GameScene extends Phaser.Scene {
       letterSpacing: 1
     }).setOrigin(0.5).setDepth(16).setScrollFactor(0);
     const powerUps: Array<{ type: CrystalType; icon: string }> = [
-      { type: 'green', icon: '✦' },
-      { type: 'red', icon: '✦' },
-      { type: 'blue', icon: '✦' },
+      { type: 'green', icon: '»' },
+      { type: 'red', icon: '✣' },
+      { type: 'blue', icon: '❄' },
       { type: 'white', icon: '✦' }
     ];
     this.upgradeIcons = powerUps.map(({ type, icon }) => this.add.text(0, 0, icon, {
@@ -338,18 +338,19 @@ export class GameScene extends Phaser.Scene {
 
   private tryDropCrystal(x: number, y: number): void {
     const now = this.time.now;
+    // Extra-life drops are independent from crystal drops and deliberately rare.
+    if (now - this.lastHeartDropAt >= 12000 && Phaser.Math.Between(1, 100) <= 1) {
+      this.lastHeartDropAt = now;
+      this.heartPickups.push({ pickup: new HeartPickup(this, x, y - 12), age: 0 });
+    }
+
     // At most one crystal every two seconds, with a lower per-kill chance.
     if (now - this.lastCrystalDropAt < 2000 || Phaser.Math.Between(1, 100) > 10) return;
     const types: CrystalType[] = ['green', 'red', 'blue', 'white'];
     const type = types[Phaser.Math.Between(0, types.length - 1)];
     this.lastCrystalDropAt = now;
     this.crystalPickups.push({ pickup: new CrystalPickup(this, x, y, type), age: 0 });
-
-    // Extra lives are deliberately much rarer and have their own longer cooldown.
-    if (now - this.lastHeartDropAt >= 12000 && Phaser.Math.Between(1, 100) <= 2) {
-      this.lastHeartDropAt = now;
-      this.heartPickups.push({ pickup: new HeartPickup(this, x, y - 12), age: 0 });
-    }
+ 
   }
 
   private updateCrystalPickups(delta: number, time: number): void {
