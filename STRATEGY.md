@@ -25,7 +25,7 @@ The v1.0 experience also includes a distinctive presentation layer: a spacecraft
 ## 2. Design pillars
 
 ### Arcade readability
-Every enemy should communicate its threat through silhouette, colour, movement and attack telegraph. Avoid visual clutter that obscures bullets or collision hazards.
+Every enemy should communicate its threat through silhouette, colour, movement and readable attack patterns. Avoid unnecessary pre-shot animation or visual clutter that distracts during play.
 
 ### Movement is the player's primary defence
 The player should actively reposition to dodge and line up shots. No default nearest-enemy auto-aim.
@@ -57,7 +57,7 @@ Movement and firing must work simultaneously, with generous touch areas, low inp
 ### Combat
 - Player projectiles travel toward the top of the playfield.
 - Weapon configuration controls projectile count, spread, speed and fire cadence.
-- Enemy projectiles and collision attacks create threats the player can read and dodge.
+- Standard enemy projectiles travel vertically downward with no pre-shot visual cue or player tracking. Special guided rockets are reserved for selected bosses as a distinct future attack, initially considered at roughly 10-second intervals; their visual effect and tuning remain to be designed.
 - Keep a visible level-progress bar on screen throughout each stage. Progress is based on completed authored waves/objectives, not elapsed time.
 - Score is awarded for enemy destruction and stage performance.
 
@@ -121,14 +121,14 @@ The v1.0 roadmap is organised around a complete playable run. Existing prototype
 **Status: in progress.** The basic movement/shooting loop, formations, diver behaviour, score, lives, damage feedback, start screen, restart flow and procedural audio exist. Complete the enemy combat model and verify it is robust.
 
 - Finish the core enemy roster needed by the five-stage campaign.
-- Expand enemy projectile patterns beyond the implemented telegraphed aimed shots and diver three-shot fan.
+- Keep standard enemy projectiles simple and vertical, with no telegraph animation or action before firing. Design a distinct guided-rocket boss attack separately for a later boss milestone.
 - Establish enemy health, damage and destruction rules consistently.
 - Ensure player/enemy/projectile lifecycle and cleanup are reliable.
 
 **Acceptance criteria**
 - Each required enemy behaviour is distinguishable and readable.
 - Player can move and fire simultaneously on a phone.
-- Enemy attacks can be anticipated and dodged.
+- Standard enemy shots travel vertically and can be dodged through positioning; no pre-shot visual action distracts the player.
 - Collisions, damage, invulnerability, lives and score behave consistently.
 - Repeated restarts do not leave stale timers, listeners or gameplay objects.
 - `npm run typecheck` and `npm run build` pass.
