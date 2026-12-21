@@ -39,13 +39,13 @@ The original DOS game is a creative and gameplay reference only. This project do
 - Procedurally drawn mutant bat enemies.
 - Coordinated enemy groups, including V-shaped and line formations, plus diver behaviour.
 - Projectile combat, collisions, score and player lives.
-- Telegraphed aimed enemy shots and a three-shot fan attack for diver enemies.
+- Straight-down enemy projectile fire; enemies do not telegraph shots or aim at the player.
 - Damage feedback, temporary invulnerability and restart flow.
 - Procedural audio feedback/music.
 - Progressive Web App configuration and GitHub Pages deployment workflow.
 
 ### Planned for v1.0
-- Expand the enemy roster and attack patterns; the first aimed-shot and diver fan-shot attacks with telegraphs are implemented.
+- Expand the enemy roster and attack patterns; standard enemy fire travels vertically downward without a pre-shot visual cue.
 - Five coloured crystal pickups and weapon upgrades.
 - Authored waves and five-stage campaign with bonus rounds, a persistent level-progress bar and `STAGE / READY? / GO!` introductions.
 - Final multi-phase boss.
