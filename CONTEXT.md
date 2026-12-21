@@ -165,3 +165,8 @@ Only after the v1.0 gameplay and presentation release gate:
 - Do not make automatic targeting the default combat mechanic.
 - Do not use the original game's extracted sprites, music, sound effects, level data or source code.
 - Do not overbuild menus, meta-progression or monetisation before the v1.0 campaign is complete.
+
+
+## Latest UI feedback — 2026-12-21
+- Playtest feedback: crystal visibility, weapon effects and HUD readability are good. Shorten pickup lifetime from 10 to 8 seconds.
+- Consolidate run HUD into a grey, bordered bottom footer: lives left, level centred, ship power-ups and purple life-charge on the right. Keep touch controls above the footer.
