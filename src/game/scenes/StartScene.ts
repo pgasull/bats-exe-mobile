@@ -21,6 +21,19 @@ export class StartScene extends Phaser.Scene {
     const coverScale = Math.max(width / cockpit.width, height / cockpit.height);
     cockpit.setScale(coverScale);
 
+    // Vintage sci-fi title treatment for the cockpit start screen.
+    this.add.text(width / 2, height * 0.13, 'BATS.EXE', {
+      fontFamily: 'Georgia, serif',
+      fontSize: `${Math.max(30, Math.min(54, width * 0.105))}px`,
+      fontStyle: 'bold',
+      color: '#f5e8c8',
+      stroke: '#321b43',
+      strokeThickness: 6,
+      shadow: { offsetX: 2, offsetY: 3, color: '#130b24', blur: 2, fill: true },
+      letterSpacing: 2,
+      align: 'center'
+    }).setOrigin(0.5).setDepth(5);
+
     // Overlay live text on the cockpit's physical console panel.
     const buttonY = height * 0.795;
     const hint = this.add.text(width / 2, buttonY - height * 0.055, 'FLIGHT COMPUTER READY', {
