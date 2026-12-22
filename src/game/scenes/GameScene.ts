@@ -215,7 +215,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private spawnEnemies(time: number): void {
-    if (this.campaignDirector.status !== 'wave-ready' || time < this.nextWaveAt) return;
+    if (this.campaignDirector.currentStatus !== 'wave-ready' || time < this.nextWaveAt) return;
 
     const wave = this.campaignDirector.beginWave();
     const formation = this.waveDirector.createFormation(wave, this.scale.width);
@@ -236,7 +236,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private updateCampaign(time: number): void {
-    if (this.campaignDirector.status === 'wave-active' && this.enemies.length === 0) {
+    if (this.campaignDirector.currentStatus === 'wave-active' && this.enemies.length === 0) {
       const completedStatus = this.campaignDirector.completeWave();
       const stage = this.campaignDirector.currentStage;
       const previousWave = stage.waves[this.campaignDirector.progress.completedWaves - 1];
