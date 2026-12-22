@@ -48,7 +48,8 @@ export class GameScene extends Phaser.Scene {
   private upgradeIcons!: Phaser.GameObjects.Text[];
   private upgradeBars!: Phaser.GameObjects.Graphics[];
   private lastCrystalDropAt = -2000;
-  private lastHeartDropAt = -12000;
+  private lastHeartDropAt = -10000;
+  private killsSinceHeartDrop = 0;
   private score = 0;
   private lives = 3;
   private firePointerId: number | null = null;
@@ -70,7 +71,8 @@ export class GameScene extends Phaser.Scene {
     this.crystalPickups = [];
     this.heartPickups = [];
     this.lastCrystalDropAt = -2000;
-    this.lastHeartDropAt = -12000;
+    this.lastHeartDropAt = -10000;
+    this.killsSinceHeartDrop = 0;
     this.weaponSystem.reset();
     this.score = 0;
     this.lives = 3;
@@ -245,6 +247,7 @@ export class GameScene extends Phaser.Scene {
 
       if (completedStatus === 'stage-complete') {
         this.stageTransitionPending = true;
+        this.weaponSystem.pause(time);
         this.time.delayedCall(previousWave?.clearDelayMs ?? 1500, () => {
           if (this.gameOver || !this.stageTransitionPending) return;
           this.stageTransitionPending = false;
@@ -278,6 +281,7 @@ export class GameScene extends Phaser.Scene {
       cue.destroy();
       if (this.gameOver) return;
       this.campaignDirector.beginStage();
+      this.weaponSystem.resume(this.time.now);
       const firstWave = this.campaignDirector.currentWave;
       this.nextWaveAt = this.time.now + (firstWave?.spawnDelayMs ?? 900);
       this.refreshCampaignHud();
@@ -429,19 +433,29 @@ export class GameScene extends Phaser.Scene {
 
   private tryDropCrystal(x: number, y: number): void {
     const now = this.time.now;
-    // Extra-life drops are independent from crystal drops and deliberately rare.
-    if (now - this.lastHeartDropAt >= 12000 && Phaser.Math.Between(1, 100) <= 1) {
+    this.killsSinceHeartDrop += 1;
+
+    // Keep hearts rare, but prevent a full campaign from routinely having none.
+    const heartCooldownElapsed = now - this.lastHeartDropAt >= 10000;
+    const heartIsDue = this.killsSinceHeartDrop >= 35;
+    if (heartCooldownElapsed && (heartIsDue || Phaser.Math.Between(1, 1000) <= 25)) {
       this.lastHeartDropAt = now;
+      this.killsSinceHeartDrop = 0;
       this.heartPickups.push({ pickup: new HeartPickup(this, x, y - 12), age: 0 });
     }
 
-    // At most one crystal every two seconds, with a lower per-kill chance.
-    if (now - this.lastCrystalDropAt < 2000 || Phaser.Math.Between(1, 100) > 10) return;
-    const types: CrystalType[] = ['green', 'red', 'blue', 'white'];
-    const type = types[Phaser.Math.Between(0, types.length - 1)];
+    // Reduce overall crystal drops by 25%: 7.5% per eligible enemy kill.
+    if (now - this.lastCrystalDropAt < 2000 || Phaser.Math.Between(1, 1000) > 75) return;
+
+    // Blue (time-slow) appears half as often as each of the other upgrades.
+    const roll = Phaser.Math.Between(1, 7);
+    const type: CrystalType = roll === 1 ? 'blue'
+      : roll <= 3 ? 'green'
+      : roll <= 5 ? 'red'
+      : 'white';
+
     this.lastCrystalDropAt = now;
     this.crystalPickups.push({ pickup: new CrystalPickup(this, x, y, type), age: 0 });
- 
   }
 
   private updateCrystalPickups(delta: number, time: number): void {
