@@ -43,6 +43,10 @@ export class CampaignDirector {
     this.status = 'stage-intro';
   }
 
+  get currentStatus(): CampaignStatus {
+    return this.status;
+  }
+
   get currentStage(): StageDefinition {
     return this.stages[this.stageIndex];
   }
