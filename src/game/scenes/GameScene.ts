@@ -8,6 +8,7 @@ import { ArcadeAudio } from '../systems/ArcadeAudio';
 import { CrystalPickup } from '../entities/CrystalPickup';
 import { HeartPickup } from '../entities/HeartPickup';
 import { WeaponSystem, type CrystalType } from '../systems/WeaponSystem';
+import { CampaignDirector } from '../systems/CampaignDirector';
 
 interface Enemy {
   sprite: Phaser.GameObjects.Container;
@@ -35,6 +36,10 @@ export class GameScene extends Phaser.Scene {
   private fireKey!: Phaser.Input.Keyboard.Key;
   private enemies: Enemy[] = [];
   private readonly waveDirector = new WaveDirector();
+  private readonly campaignDirector = new CampaignDirector();
+  private campaignProgressBar!: Phaser.GameObjects.Graphics;
+  private nextWaveAt = 0;
+  private stageTransitionPending = false;
   private projectiles: PlayerProjectile[] = [];
   private enemyProjectiles: EnemyProjectile[] = [];
   private crystalPickups: Array<{ pickup: CrystalPickup; age: number }> = [];
@@ -74,6 +79,9 @@ export class GameScene extends Phaser.Scene {
     this.gameOver = false;
     this.invulnerableUntil = 0;
     this.lastShotAt = 0;
+    this.campaignDirector.start();
+    this.nextWaveAt = 0;
+    this.stageTransitionPending = false;
 
     const { width, height } = this.scale;
     this.touchControlsEnabled = this.sys.game.device.input.touch;
@@ -91,7 +99,7 @@ export class GameScene extends Phaser.Scene {
     this.input.on('pointerup', this.handlePointerUp, this);
     this.input.on('gameout', this.resetFire, this);
     this.scale.on('resize', this.handleResize, this);
-    this.waveDirector.start(this.time.now);
+    this.showStageIntro();
     this.time.addEvent({
       delay: 780,
       loop: true,
@@ -142,6 +150,7 @@ export class GameScene extends Phaser.Scene {
     this.refreshUpgradeHud();
     this.updateHeartPickups(delta);
     this.updateEnemies(delta, time);
+    this.updateCampaign(time);
     this.spawnEnemies(time);
     this.updateFireButton();
 
@@ -182,10 +191,11 @@ export class GameScene extends Phaser.Scene {
     this.livesLabel = this.add.text(16, 0, 'LIVES  ♥ ♥ ♥', {
       fontFamily: 'monospace', fontSize: '12px', color: '#fb7185', fontStyle: 'bold'
     }).setOrigin(0, 0.5).setDepth(16).setScrollFactor(0);
-    this.levelLabel = this.add.text(width / 2, 0, 'LEVEL 01', {
+    this.levelLabel = this.add.text(width / 2, 0, 'STAGE 01', {
       fontFamily: 'monospace', fontSize: '11px', color: '#e5e7eb', fontStyle: 'bold',
       letterSpacing: 1
     }).setOrigin(0.5).setDepth(16).setScrollFactor(0);
+    this.campaignProgressBar = this.add.graphics().setDepth(16).setScrollFactor(0);
     const powerUps: Array<{ type: CrystalType; icon: string }> = [
       { type: 'green', icon: '»' },
       { type: 'red', icon: '✣' },
@@ -201,12 +211,14 @@ export class GameScene extends Phaser.Scene {
       return bar;
     });
     this.layoutFooter(width, this.scale.height);
+    this.refreshCampaignHud();
   }
 
   private spawnEnemies(time: number): void {
-    if (!this.waveDirector.shouldSpawn(time)) return;
+    if (this.campaignDirector.status !== 'wave-ready' || time < this.nextWaveAt) return;
 
-    const formation = this.waveDirector.createFormation(this.score, this.scale.width);
+    const wave = this.campaignDirector.beginWave();
+    const formation = this.waveDirector.createFormation(wave, this.scale.width);
     for (const spawn of formation) {
       const enemy = new MutantBat(this, spawn.x, spawn.y);
       this.enemies.push({
@@ -220,8 +232,87 @@ export class GameScene extends Phaser.Scene {
         nextShotAt: time + 1800 + Phaser.Math.Between(0, 900),
       });
     }
+    this.refreshCampaignHud();
+  }
 
-    this.waveDirector.scheduleNext(time, this.score);
+  private updateCampaign(time: number): void {
+    if (this.campaignDirector.status === 'wave-active' && this.enemies.length === 0) {
+      const completedStatus = this.campaignDirector.completeWave();
+      const stage = this.campaignDirector.currentStage;
+      const previousWave = stage.waves[this.campaignDirector.progress.completedWaves - 1];
+      this.nextWaveAt = time + (previousWave?.clearDelayMs ?? 1200);
+      this.refreshCampaignHud();
+
+      if (completedStatus === 'stage-complete') {
+        this.stageTransitionPending = true;
+        this.time.delayedCall(previousWave?.clearDelayMs ?? 1500, () => {
+          if (this.gameOver || !this.stageTransitionPending) return;
+          this.stageTransitionPending = false;
+          const status = this.campaignDirector.advanceStage();
+          if (status === 'stage-intro') this.showStageIntro();
+          else this.showFinalBossPlaceholder();
+        });
+      }
+    }
+  }
+
+  private showStageIntro(): void {
+    const progress = this.campaignDirector.progress;
+    const overlay = this.add.rectangle(
+      this.scale.width / 2, this.scale.height / 2,
+      this.scale.width, this.scale.height, 0x050611, 0.84
+    ).setDepth(40);
+    const title = this.add.text(this.scale.width / 2, this.scale.height / 2 - 20,
+      `STAGE ${progress.stageNumber}  /  ${progress.stageTitle}`, {
+        fontFamily: 'monospace', fontSize: '15px', color: '#c4b5fd',
+        fontStyle: 'bold', align: 'center', wordWrap: { width: this.scale.width - 40 }
+      }).setOrigin(0.5).setDepth(41);
+    const cue = this.add.text(this.scale.width / 2, this.scale.height / 2 + 24, 'READY?', {
+      fontFamily: 'monospace', fontSize: '22px', color: '#ffffff', fontStyle: 'bold'
+    }).setOrigin(0.5).setDepth(41);
+
+    this.time.delayedCall(850, () => cue.setText('GO!'));
+    this.time.delayedCall(1450, () => {
+      overlay.destroy();
+      title.destroy();
+      cue.destroy();
+      if (this.gameOver) return;
+      this.campaignDirector.beginStage();
+      const firstWave = this.campaignDirector.currentWave;
+      this.nextWaveAt = this.time.now + (firstWave?.spawnDelayMs ?? 900);
+      this.refreshCampaignHud();
+    });
+  }
+
+  private showFinalBossPlaceholder(): void {
+    this.gameOver = true;
+    this.add.rectangle(
+      this.scale.width / 2, this.scale.height / 2,
+      this.scale.width, this.scale.height, 0x050611, 0.86
+    ).setDepth(40);
+    this.add.text(this.scale.width / 2, this.scale.height / 2 - 24, 'FINAL BOSS DETECTED', {
+      fontFamily: 'monospace', fontSize: '20px', color: '#fda4af',
+      fontStyle: 'bold', align: 'center', wordWrap: { width: this.scale.width - 36 }
+    }).setOrigin(0.5).setDepth(41);
+    this.add.text(this.scale.width / 2, this.scale.height / 2 + 24,
+      'CAMPAIGN ROUTE COMPLETE\\nFINAL ENCOUNTER COMING NEXT', {
+        fontFamily: 'monospace', fontSize: '11px', color: '#e9d5ff',
+        align: 'center', lineSpacing: 8
+      }).setOrigin(0.5).setDepth(41);
+  }
+
+  private refreshCampaignHud(): void {
+    const progress = this.campaignDirector.progress;
+    this.levelLabel.setText(`STAGE ${String(progress.stageNumber).padStart(2, '0')}  WAVE ${progress.waveNumber}/${progress.waveCount}`);
+    if (!this.campaignProgressBar) return;
+    this.campaignProgressBar.clear();
+    const x = this.scale.width * 0.365;
+    const y = this.scale.height - (this.touchControlsEnabled ? 54 : 72) + 43;
+    const width = this.scale.width * 0.24;
+    this.campaignProgressBar.fillStyle(0x303030, 1);
+    this.campaignProgressBar.fillRect(x, y, width, 4);
+    this.campaignProgressBar.fillStyle(0x9b8cff, 1);
+    this.campaignProgressBar.fillRect(x, y, width * progress.progress, 4);
   }
 
   private fireShot(time: number): void {
@@ -555,7 +646,8 @@ export class GameScene extends Phaser.Scene {
 
     const centerY = top + footerHeight / 2;
     this.livesLabel.setPosition(16, centerY);
-    this.levelLabel.setPosition(width * 0.485, centerY);
+    this.levelLabel.setPosition(width * 0.485, centerY - 5);
+    this.refreshCampaignHud();
     this.refreshUpgradeHud();
   }
 
