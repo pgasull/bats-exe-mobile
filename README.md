@@ -12,7 +12,7 @@ BATS.EXE brings back the spirit of formation-based arcade shooters: enemy waves,
 
 - **10–15 minutes** for a complete successful run.
 - **Five stages + one final boss**, with increasing difficulty.
-- Five crystal/weapon upgrade families and bonus-round moments.
+- Four crystal/weapon upgrade types and bonus-round moments.
 - Victory and Game Over results, final score, best-score persistence and clean restart.
 
 The duration is a playtesting target. Exact wave counts, stage themes and bonus-round placement remain to be designed.
@@ -46,7 +46,7 @@ The original DOS game is a creative and gameplay reference only. This project do
 
 ### Planned for v1.0
 - Expand the enemy roster and attack patterns; standard enemy fire travels vertically downward without a pre-shot visual cue.
-- Crystal drops, collection and five weapon upgrade families (initial implementation; balancing and QA ongoing).
+- Four timed crystal upgrades (green, red, blue and white), plus an independent heart pickup that grants one extra life.
 - Authored waves and five-stage campaign with bonus rounds, a persistent level-progress bar and `STAGE / READY? / GO!` introductions.
 - Final multi-phase boss.
 - Victory/results flow, best-score persistence and complete restart loop.
