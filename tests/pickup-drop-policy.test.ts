@@ -8,7 +8,7 @@ describe('PickupDropPolicy', () => {
     expect(noDrop.crystal).toBeNull();
 
     const dropPolicy = new PickupDropPolicy();
-    const drop = dropPolicy.roll(0, (min, max) => min === 1 && max === 1000 ? 75 : 3);
+    const drop = dropPolicy.roll(0, (min, max) => min === 1 && max === 1000 ? 75 : 4);
     expect(drop.crystal).toBe('red');
   });
 
