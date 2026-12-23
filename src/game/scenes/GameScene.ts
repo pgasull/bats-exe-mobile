@@ -9,6 +9,7 @@ import { CrystalPickup } from '../entities/CrystalPickup';
 import { HeartPickup } from '../entities/HeartPickup';
 import { WeaponSystem, type CrystalType } from '../systems/WeaponSystem';
 import { CampaignDirector } from '../systems/CampaignDirector';
+import { PickupDropPolicy } from '../systems/PickupDropPolicy';
 
 interface Enemy {
   sprite: Phaser.GameObjects.Container;
@@ -47,9 +48,7 @@ export class GameScene extends Phaser.Scene {
   private readonly weaponSystem = new WeaponSystem();
   private upgradeIcons!: Phaser.GameObjects.Text[];
   private upgradeBars!: Phaser.GameObjects.Graphics[];
-  private lastCrystalDropAt = -2000;
-  private lastHeartDropAt = -10000;
-  private killsSinceHeartDrop = 0;
+  private readonly pickupDropPolicy = new PickupDropPolicy();
   private score = 0;
   private lives = 3;
   private firePointerId: number | null = null;
@@ -70,9 +69,7 @@ export class GameScene extends Phaser.Scene {
     this.enemyProjectiles = [];
     this.crystalPickups = [];
     this.heartPickups = [];
-    this.lastCrystalDropAt = -2000;
-    this.lastHeartDropAt = -10000;
-    this.killsSinceHeartDrop = 0;
+    this.pickupDropPolicy.reset();
     this.weaponSystem.reset();
     this.score = 0;
     this.lives = 3;
@@ -432,30 +429,17 @@ export class GameScene extends Phaser.Scene {
 
 
   private tryDropCrystal(x: number, y: number): void {
-    const now = this.time.now;
-    this.killsSinceHeartDrop += 1;
+    const drops = this.pickupDropPolicy.roll(
+      this.time.now,
+      (min, max) => Phaser.Math.Between(min, max)
+    );
 
-    // Keep hearts rare, but prevent a full campaign from routinely having none.
-    const heartCooldownElapsed = now - this.lastHeartDropAt >= 10000;
-    const heartIsDue = this.killsSinceHeartDrop >= 35;
-    if (heartCooldownElapsed && (heartIsDue || Phaser.Math.Between(1, 1000) <= 25)) {
-      this.lastHeartDropAt = now;
-      this.killsSinceHeartDrop = 0;
+    if (drops.heart) {
       this.heartPickups.push({ pickup: new HeartPickup(this, x, y - 12), age: 0 });
     }
-
-    // Reduce overall crystal drops by 25%: 7.5% per eligible enemy kill.
-    if (now - this.lastCrystalDropAt < 2000 || Phaser.Math.Between(1, 1000) > 75) return;
-
-    // Blue (time-slow) appears half as often as each of the other upgrades.
-    const roll = Phaser.Math.Between(1, 7);
-    const type: CrystalType = roll === 1 ? 'blue'
-      : roll <= 3 ? 'green'
-      : roll <= 5 ? 'red'
-      : 'white';
-
-    this.lastCrystalDropAt = now;
-    this.crystalPickups.push({ pickup: new CrystalPickup(this, x, y, type), age: 0 });
+    if (drops.crystal) {
+      this.crystalPickups.push({ pickup: new CrystalPickup(this, x, y, drops.crystal), age: 0 });
+    }
   }
 
   private updateCrystalPickups(delta: number, time: number): void {
