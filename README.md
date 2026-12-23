@@ -155,6 +155,8 @@ public/
 
 ## Project documentation
 
+- [Technical health audit and engineering plan](TECHNICAL_HEALTH.md)
+
 - [Project context](CONTEXT.md)
 - [Gameplay strategy and roadmap](STRATEGY.md)
 
