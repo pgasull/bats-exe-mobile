@@ -8,7 +8,7 @@
 
 BATS.EXE has a sound lightweight foundation: Phaser 3.90, TypeScript strict mode, Vite, a data-driven campaign definition and static hosting. The current playable build should be preserved while the codebase is made easier to extend.
 
-The main engineering risk is concentration of responsibilities in `GameScene`. The next risk is that core gameplay rules are not independently tested. CI currently proves that TypeScript compiles and Vite can package the app; it does not prove campaign, combat or pickup behaviour.
+The main engineering risk is concentration of responsibilities in `GameScene`. A lightweight Vitest suite now exercises selected deterministic campaign, weapon-timer and pickup-drop rules. The suite is an initial safety net, not full gameplay coverage; scoring/lives, combat resolution and scene integration still need tests.
 
 ## Findings
 
@@ -95,7 +95,7 @@ Follow the agreed delivery loop for each slice:
 5. **Next point** — only then start the next slice.
 
 Suggested technical work order:
-1. Introduce the test runner and lockfile/CI quality gates; extract pure drop policy and other deterministic rules as needed.
+1. Complete dependency reproducibility with a committed npm lockfile and `npm ci`; retain the unit-test/CI quality gates and expand deterministic rule coverage.
 2. Refactor `GameScene` incrementally into focused systems, keeping behaviour unchanged and tests green.
 3. Audit and remove dead code, stale comments, unused dependencies and obsolete documentation.
 4. Optimise the cockpit panorama and measure runtime performance.
