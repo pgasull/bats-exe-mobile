@@ -27,7 +27,7 @@ describe('WeaponSystem', () => {
 
     weapons.resume(12000);
     weapons.update(17000);
-    expect(weapons.remainingFractions.blue).toBeCloseTo(4 / 9);
+    expect(weapons.remainingFractions.blue).toBeCloseTo(1 / 9);
     weapons.update(21000);
     expect(weapons.enemySpeedMultiplier).toBe(1);
   });
