@@ -1,14 +1,14 @@
 # BATS.EXE — Technical Health Audit
 
-**Audit date:** 2026-12-23  
-**Audited revision:** `acb5e9d`  
+**Audit date:** 2026-12-24  
+**Audited revision:** post-`RunState` extraction  
 **Scope:** Current TypeScript/Phaser codebase, build workflow, PWA configuration and repository structure. This is a source/configuration review, not a real-device performance benchmark.
 
 ## Executive summary
 
 BATS.EXE has a sound lightweight foundation: Phaser 3.90, TypeScript strict mode, Vite, a data-driven campaign definition and static hosting. The current playable build should be preserved while the codebase is made easier to extend.
 
-The main engineering risk is concentration of responsibilities in `GameScene`. A lightweight Vitest suite now exercises selected deterministic campaign, weapon-timer and pickup-drop rules. The suite is an initial safety net, not full gameplay coverage; scoring/lives, combat resolution and scene integration still need tests.
+The main engineering risk is concentration of responsibilities in `GameScene`. A lightweight Vitest suite now exercises deterministic campaign, weapon-timer, pickup-drop and run score/life rules. The suite is an initial safety net, not full gameplay coverage; combat resolution and scene integration still need tests.
 
 ## Findings
 
@@ -17,6 +17,7 @@ The main engineering risk is concentration of responsibilities in `GameScene`. A
 - `src/game/scenes/GameScene.ts` is approximately 26 KB and coordinates player input/movement, firing, projectile collision, enemy updates and attacks, pickup drops/collection, upgrade HUD, campaign lifecycle, stage transitions, game-over presentation, resize and touch controls.
 - `CampaignDirector` and `WaveDirector` provide useful boundaries: campaign state is data-driven and wave formation generation is separated from scene orchestration.
 - `PickupDropPolicy` is a pure deterministic policy with an injected random source, now covered by unit tests.
+- `RunState` now owns score and life state outside `GameScene`; the scene delegates score awards, life pickups, damage and run resets to it.
 - `WeaponSystem` owns timed upgrade effects. Deterministic pickup probability, weighted crystal selection and heart-drop policy have been extracted into `PickupDropPolicy`.
 - Entities such as `MutantBat`, `PlayerShip` and pickups mainly own Phaser display objects; their movement/lifecycle rules remain in the scene.
 
@@ -47,7 +48,7 @@ Avoid introducing an elaborate entity-component framework or dependency-injectio
 - GitHub Actions uses `npm ci` with the npm cache, so CI installs the exact dependency tree recorded in the lockfile.
 - The workflow runs typecheck, unit tests and production build as separate named gates before deployment.
 
-**Status:** dependency installation is now reproducible in CI. Keep the lockfile in sync with `package.json` when dependencies change.
+**Status:** dependency installation is reproducible in CI. Run `51530859239` passed `npm ci`, typecheck, all 21 unit tests, production build, artifact upload and GitHub Pages deployment. Keep the lockfile in sync with `package.json` when dependencies change.
 
 ### 4. Performance and resource lifecycle — medium priority; requires profiling
 
@@ -96,7 +97,7 @@ Follow the agreed delivery loop for each slice:
 5. **Next point** — only then start the next slice.
 
 Suggested technical work order:
-1. Continue refactoring `GameScene` incrementally into focused systems, keeping behaviour unchanged and tests green; extend tests for each extracted rule.
+1. Continue refactoring `GameScene` incrementally into focused systems, keeping behaviour unchanged and tests green; next prioritise combat resolution and enemy lifecycle boundaries.
 2. Audit and remove dead code, stale comments, unused dependencies and obsolete documentation.
 4. Optimise the cockpit panorama and measure runtime performance.
 5. Validate scene/app lifecycle, PWA install/offline/update and real-device behaviour.
