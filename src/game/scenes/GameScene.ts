@@ -11,6 +11,7 @@ import { WeaponSystem, type CrystalType } from '../systems/WeaponSystem';
 import { CampaignDirector } from '../systems/CampaignDirector';
 import { PickupDropPolicy } from '../systems/PickupDropPolicy';
 import { RunState } from '../systems/RunState';
+import { findCollisionIndex, isWithinCollisionRadius } from '../systems/CombatResolver';
 
 interface Enemy {
   sprite: Phaser.GameObjects.Container;
@@ -337,27 +338,21 @@ export class GameScene extends Phaser.Scene {
         continue;
       }
 
-      let hit = false;
-      for (let enemyIndex = this.enemies.length - 1; enemyIndex >= 0; enemyIndex -= 1) {
-        const enemy = this.enemies[enemyIndex];
-        if (Phaser.Math.Distance.Between(
-          projectile.sprite.x,
-          projectile.sprite.y,
-          enemy.sprite.x,
-          enemy.sprite.y
-        ) < 23) {
-          enemy.sprite.destroy();
-          this.enemies.splice(enemyIndex, 1);
-          this.tryDropCrystal(enemy.sprite.x, enemy.sprite.y);
-          this.runState.addScore(100);
-          this.scoreLabel.setText(`SCORE ${this.runState.score.toString().padStart(5, '0')}`);
-          projectile.destroy();
-          this.projectiles.splice(index, 1);
-          hit = true;
-          break;
-        }
-      }
-      if (hit) continue;
+      const enemyIndex = findCollisionIndex(
+        { x: projectile.sprite.x, y: projectile.sprite.y },
+        this.enemies.map(({ sprite }) => ({ x: sprite.x, y: sprite.y })),
+        23
+      );
+      if (enemyIndex === -1) continue;
+
+      const enemy = this.enemies[enemyIndex];
+      enemy.sprite.destroy();
+      this.enemies.splice(enemyIndex, 1);
+      this.tryDropCrystal(enemy.sprite.x, enemy.sprite.y);
+      this.runState.addScore(100);
+      this.scoreLabel.setText(`SCORE ${this.runState.score.toString().padStart(5, '0')}`);
+      projectile.destroy();
+      this.projectiles.splice(index, 1);
     }
   }
 
@@ -385,11 +380,13 @@ export class GameScene extends Phaser.Scene {
         enemy.nextShotAt = time + 2600 + Phaser.Math.Between(0, 900);
       }
 
-      const distance = Phaser.Math.Distance.Between(
-        this.ship.x, this.ship.y, enemy.sprite.x, enemy.sprite.y
+      const shipCollidesWithEnemy = isWithinCollisionRadius(
+        { x: this.ship.x, y: this.ship.y },
+        { x: enemy.sprite.x, y: enemy.sprite.y },
+        31
       );
 
-      if (distance < 31) {
+      if (shipCollidesWithEnemy) {
         enemy.sprite.destroy();
         this.enemies.splice(index, 1);
         this.damageShip();
@@ -416,9 +413,11 @@ export class GameScene extends Phaser.Scene {
         this.enemyProjectiles.splice(index, 1);
         continue;
       }
-      if (Phaser.Math.Distance.Between(
-        this.ship.x, this.ship.y, projectile.sprite.x, projectile.sprite.y
-      ) < 19) {
+      if (isWithinCollisionRadius(
+        { x: this.ship.x, y: this.ship.y },
+        { x: projectile.sprite.x, y: projectile.sprite.y },
+        19
+      )) {
         projectile.destroy();
         this.enemyProjectiles.splice(index, 1);
         this.damageShip();
