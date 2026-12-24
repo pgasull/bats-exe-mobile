@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { nextPickupY } from '../systems/PickupBehavior';
 
 /** A rare extra-life pickup. */
 export class HeartPickup {
@@ -20,7 +21,7 @@ export class HeartPickup {
   }
 
   update(delta: number): void {
-    this.sprite.y += this.speed * delta / 1000;
+    this.sprite.y = nextPickupY(this.sprite.y, delta, this.speed);
   }
 
   destroy(): void {
