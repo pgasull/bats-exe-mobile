@@ -15,8 +15,9 @@ The main engineering risk is concentration of responsibilities in `GameScene`. A
 ### 1. Architecture and responsibilities — high priority
 
 - `src/game/scenes/GameScene.ts` is approximately 26 KB and coordinates player input/movement, firing, projectile collision, enemy updates and attacks, pickup drops/collection, upgrade HUD, campaign lifecycle, stage transitions, game-over presentation, resize and touch controls.
-- `CampaignDirector` and `WaveDirector` already provide useful boundaries: campaign state is data-driven and wave formation generation is separated from scene orchestration.
-- `WeaponSystem` owns timed upgrade effects, but pickup probability/weighting and heart-drop policy are still embedded in `GameScene`.
+- `CampaignDirector` and `WaveDirector` provide useful boundaries: campaign state is data-driven and wave formation generation is separated from scene orchestration.
+- `PickupDropPolicy` is a pure deterministic policy with an injected random source, now covered by unit tests.
+- `WeaponSystem` owns timed upgrade effects. Deterministic pickup probability, weighted crystal selection and heart-drop policy have been extracted into `PickupDropPolicy`.
 - Entities such as `MutantBat`, `PlayerShip` and pickups mainly own Phaser display objects; their movement/lifecycle rules remain in the scene.
 
 **Recommendation:** refactor incrementally around clear responsibilities, not by splitting files mechanically. Keep Phaser rendering/input in scene-facing adapters and move deterministic rules into pure TypeScript modules that can be unit-tested without a browser or Phaser scene.
@@ -33,20 +34,20 @@ Avoid introducing an elaborate entity-component framework or dependency-injectio
 
 ### 2. Automated testing — high priority
 
-- No test runner or unit-test suite is configured in `package.json`.
-- The existing `typecheck` and `build` scripts do not exercise runtime rules.
-- `CampaignDirector` and most `WeaponSystem` behaviour are deterministic and are strong first test targets.
-- Drop probability/weighting should be extracted from Phaser random calls so it can be tested deterministically.
+- Vitest is configured and `npm test` runs the deterministic unit-test suite.
+- The current suite contains 15 tests across `CampaignDirector`, `WeaponSystem` and `PickupDropPolicy`.
+- Coverage includes campaign lifecycle/progress, upgrade expiry/pause/resume/refresh/reset, crystal weighting and thresholds, heart probability/guarantee/cooldown and policy reset.
+- Scoring/lives rules, combat resolution and Phaser scene integration remain uncovered.
 
-**Recommendation:** introduce a lightweight TypeScript-compatible unit-test setup (for example Vitest), then cover campaign lifecycle/invalid transitions, upgrade expiry/pause/resume, weighted drop selection, heart pity/cooldown policy and scoring/lives rules. Keep tests independent of Phaser rendering wherever possible.
+**Next recommendation:** extend tests around extracted gameplay rules as those boundaries are introduced. Keep tests independent of Phaser rendering wherever possible.
 
 ### 3. Build and dependency reproducibility — high priority
 
-- The repository tree does not contain a `package-lock.json`.
-- GitHub Actions currently runs `npm install`, which can resolve dependency versions differently over time.
-- The build workflow runs `npm run build` (TypeScript project build plus Vite), but there is no separate automated test step.
+- `package-lock.json` is committed (lockfile version 3).
+- GitHub Actions uses `npm ci` with the npm cache, so CI installs the exact dependency tree recorded in the lockfile.
+- The workflow runs typecheck, unit tests and production build as separate named gates before deployment.
 
-**Recommendation:** commit the npm lockfile, use `npm ci` in CI, and run typecheck, unit tests and production build as separate named steps before deployment.
+**Status:** dependency installation is now reproducible in CI. Keep the lockfile in sync with `package.json` when dependencies change.
 
 ### 4. Performance and resource lifecycle — medium priority; requires profiling
 
@@ -95,9 +96,8 @@ Follow the agreed delivery loop for each slice:
 5. **Next point** — only then start the next slice.
 
 Suggested technical work order:
-1. Complete dependency reproducibility with a committed npm lockfile and `npm ci`; retain the unit-test/CI quality gates and expand deterministic rule coverage.
-2. Refactor `GameScene` incrementally into focused systems, keeping behaviour unchanged and tests green.
-3. Audit and remove dead code, stale comments, unused dependencies and obsolete documentation.
+1. Refactor `GameScene` incrementally into focused systems, keeping behaviour unchanged and tests green; extend tests for each extracted rule.
+2. Audit and remove dead code, stale comments, unused dependencies and obsolete documentation.
 4. Optimise the cockpit panorama and measure runtime performance.
 5. Validate scene/app lifecycle, PWA install/offline/update and real-device behaviour.
 6. Reassess native packaging only if/when an App Store or Google Play release becomes an active goal.
