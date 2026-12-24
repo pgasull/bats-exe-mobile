@@ -19,6 +19,7 @@ The main engineering risk is concentration of responsibilities in `GameScene`. A
 - `PickupDropPolicy` is a pure deterministic policy with an injected random source, now covered by unit tests.
 - `RunState` now owns score and life state outside `GameScene`; the scene delegates score awards, life pickups, damage and run resets to it.
 - `CombatResolver` owns pure point-to-point collision checks and reverse-priority target selection; `GameScene` retains Phaser object lifecycle and applies hit side effects.
+- `EnemyBehavior` owns deterministic enemy movement curves and regular-shot timing; `GameScene` applies the resulting transforms and retains Phaser sprite, projectile, collision and removal lifecycle.
 - `WeaponSystem` owns timed upgrade effects. Deterministic pickup probability, weighted crystal selection and heart-drop policy have been extracted into `PickupDropPolicy`.
 - Entities such as `MutantBat`, `PlayerShip` and pickups mainly own Phaser display objects; their movement/lifecycle rules remain in the scene.
 
@@ -37,9 +38,9 @@ Avoid introducing an elaborate entity-component framework or dependency-injectio
 ### 2. Automated testing — high priority
 
 - Vitest is configured and `npm test` runs the deterministic unit-test suite.
-- The current suite contains 27 tests across `CampaignDirector`, `WeaponSystem`, `PickupDropPolicy`, `RunState` and `CombatResolver`.
+- The current suite contains 32 tests across `CampaignDirector`, `WeaponSystem`, `PickupDropPolicy`, `RunState`, `CombatResolver` and `EnemyBehavior`.
 - Coverage includes campaign lifecycle/progress, upgrade expiry/pause/resume/refresh/reset, crystal weighting and thresholds, heart probability/guarantee/cooldown and policy reset.
-- Phaser scene integration remains uncovered; collision thresholds/priority and score/life state are covered by `CombatResolver` and `RunState` tests.
+- Phaser scene integration remains uncovered; collision thresholds/priority, score/life state, enemy movement curves and shot timing are covered by `CombatResolver`, `RunState` and `EnemyBehavior` tests.
 
 **Next recommendation:** extend tests around extracted gameplay rules as those boundaries are introduced. Keep tests independent of Phaser rendering wherever possible.
 
@@ -98,7 +99,7 @@ Follow the agreed delivery loop for each slice:
 5. **Next point** — only then start the next slice.
 
 Suggested technical work order:
-1. Continue refactoring `GameScene` incrementally into focused systems, keeping behaviour unchanged and tests green; next prioritise enemy lifecycle and attack/damage boundaries.
+1. Continue refactoring `GameScene` incrementally into focused systems, keeping behaviour unchanged and tests green; next prioritise projectile lifecycle and pickup lifecycle boundaries.
 2. Audit and remove dead code, stale comments, unused dependencies and obsolete documentation.
 3. Optimise the cockpit panorama and measure runtime performance.
 5. Validate scene/app lifecycle, PWA install/offline/update and real-device behaviour.
