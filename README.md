@@ -12,10 +12,10 @@ BATS.EXE brings back the spirit of formation-based arcade shooters: enemy waves,
 
 - **10–15 minutes** for a complete successful run.
 - **Five stages + one final boss**, with increasing difficulty.
-- Four crystal/weapon upgrade types and bonus-round moments.
-- Victory and Game Over results, final score, best-score persistence and clean restart.
+- Four timed crystal upgrades (green, red, blue and white), plus an independent heart pickup.
+- Five authored stages, wave progression, stage introductions and a persistent stage-progress indicator.
 
-The duration is a playtesting target. Exact wave counts, stage themes and bonus-round placement remain to be designed.
+The duration is a playtesting target. Exact pacing and balance will be validated through full-run playtesting.
 - Spacecraft-cockpit title screen with one interactive `NEW GAME` control and an original 2D wormhole/warp launch animation.
 - Animated `STAGE X` → `READY?` → `GO!` introductions before each stage.
 
@@ -31,7 +31,7 @@ The original DOS game is a creative and gameplay reference only. This project do
 
 ## Game features
 
-### Implemented in the prototype
+### Implemented
 - Portrait-first, responsive game canvas.
 - Initial retro title screen with animated starfield and New Game transition (to be evolved into the v1.0 cockpit presentation).
 - Player spacecraft with keyboard and virtual joystick movement.
@@ -44,10 +44,9 @@ The original DOS game is a creative and gameplay reference only. This project do
 - Procedural audio feedback/music.
 - Progressive Web App configuration and GitHub Pages deployment workflow.
 
-### Planned for v1.0
+### Remaining for v1.0
 - Expand the enemy roster and attack patterns; standard enemy fire travels vertically downward without a pre-shot visual cue.
-- Four timed crystal upgrades (green, red, blue and white), plus an independent heart pickup that grants one extra life.
-- Authored waves and five-stage campaign with bonus rounds, a persistent level-progress bar and `STAGE / READY? / GO!` introductions.
+- Bonus rounds and their score rewards.
 - Final multi-phase boss.
 - Victory/results flow, best-score persistence and complete restart loop.
 - Cockpit-style title screen and original wormhole/warp launch animation.
@@ -109,7 +108,7 @@ Version 2 begins only after v1.0 gameplay and presentation are complete. Its foc
 ```bash
 git clone https://github.com/pgasull/bats-exe-mobile.git
 cd bats-exe-mobile
-npm install
+npm ci
 npm run dev
 ```
 
@@ -119,6 +118,7 @@ Vite will print the local development URL in the terminal.
 
 ```bash
 npm run typecheck
+npm test
 npm run build
 npm run preview
 ```
@@ -137,10 +137,15 @@ The Vite configuration uses the `/bats-exe-mobile/` base path for GitHub Pages h
 src/
   controls/          Reusable touch controls
   game/
-    scenes/          Phaser scenes
-    config.ts        Game configuration
-  main.ts            Application entry point
-  style.css          Full-screen mobile layout
+    data/             Authored campaign and stage definitions
+    entities/         Player, enemies, projectiles and pickups
+    scenes/            Phaser scenes and orchestration
+    systems/           Campaign, wave, weapon, audio and drop rules
+    config.ts          Game configuration
+  main.ts              Application entry point
+  style.css            Full-screen mobile layout
+
+tests/                 Deterministic gameplay unit tests
 public/
   icons/             PWA icons
 ```
@@ -164,11 +169,3 @@ public/
 
 BATS.EXE is an independent fan-inspired project. It is not affiliated with or endorsed by the creators or rights holders of the original game.
 
-
-## Power-up and drop tuning — 2026-12-21
-- Retain four timed crystal upgrades (green, red, blue, white), each lasting 9 seconds and refreshed by collecting the same colour again.
-- Show four compact icon-and-outline bars in the footer; each bar drains in real time. Remove colour-name labels.
-- Remove purple crystals and the accumulated-life meter.
-- Add a separate, rare heart pickup that grants one extra life immediately.
-- Reduce crystal drop chance from 18% to 10% per enemy kill and enforce a minimum 2-second interval between crystal drops.
-- Heart drop is independent: 1% chance per enemy kill with a 12-second minimum interval. Crystal and heart pickups expire after 8 seconds.
