@@ -48,10 +48,10 @@ const wave = (
 });
 
 /**
- * Five-stage campaign baseline.
+ * Five-stage authored campaign.
  *
- * Values are authored starting points; pacing and difficulty will be tuned
- * through playtesting once CampaignDirector and wave-clear tracking are wired.
+ * Values are initial balance settings and remain subject to full-run
+ * playtesting. CampaignDirector owns progression and wave-clear tracking.
  */
 export const STAGES = [
   {
@@ -111,5 +111,3 @@ export const STAGES = [
     ]
   }
 ] as const satisfies readonly StageDefinition[];
-
-export const FINAL_STAGE_ID = STAGES[STAGES.length - 1].id;
