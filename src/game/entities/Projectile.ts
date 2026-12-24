@@ -45,7 +45,7 @@ export class EnemyProjectile {
     this.sprite.y = nextEnemyProjectileY(this.sprite.y, delta);
   }
 
-  isOutsidePlayfield(_width: number, height: number): boolean {
+  isOutsidePlayfield(height: number): boolean {
     return isEnemyProjectileOutsidePlayfield(this.sprite.y, height);
   }
 
