@@ -21,7 +21,7 @@ export class PlayerProjectile {
   }
 
   update(delta: number): void {
-    this.sprite.y = nextPlayerProjectileY(this.sprite.y, delta);
+    this.sprite.y = nextPlayerProjectileY(this.sprite.y, delta, this.speed);
   }
 
   isOutsidePlayfield(): boolean {
