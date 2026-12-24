@@ -1,7 +1,7 @@
 # BATS.EXE — Technical Health Audit
 
 **Audit date:** 2026-12-24  
-**Audited revision:** post-`PickupBehavior` extraction  
+**Audited revision:** post-code and documentation hygiene review  
 **Scope:** Current TypeScript/Phaser codebase, build workflow, PWA configuration and repository structure. This is a source/configuration review, not a real-device performance benchmark.
 
 ## Executive summary
@@ -22,6 +22,7 @@ The main engineering risk is concentration of responsibilities in `GameScene`. A
 - `EnemyBehavior` owns deterministic enemy movement curves and regular-shot timing; `GameScene` applies the resulting transforms and retains Phaser sprite, projectile, collision and removal lifecycle.
 - `ProjectileBehavior` owns vertical projectile movement and playfield-boundary rules; projectile entities retain Phaser display-object creation/destruction, while `GameScene` retains array iteration and collision side effects.
 - `PickupBehavior` owns pickup movement calculations, lifetime/playfield expiry and strict-radius collection checks. Pickup entities retain Phaser presentation and display-object lifecycle; `GameScene` retains collection effects, upgrade/life state changes and HUD updates.
+- The unused `FINAL_STAGE_ID` export was removed; the unused width parameter was removed from the enemy-projectile bounds API and its call site.
 - `WeaponSystem` owns timed upgrade effects. Deterministic pickup probability, weighted crystal selection and heart-drop policy have been extracted into `PickupDropPolicy`.
 - Entities such as `MutantBat`, `PlayerShip` and pickups mainly own Phaser display objects; their movement/lifecycle rules remain in the scene.
 
