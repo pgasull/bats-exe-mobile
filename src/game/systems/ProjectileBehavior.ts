@@ -3,8 +3,8 @@ const ENEMY_PROJECTILE_SPEED = 190;
 const PLAYER_PROJECTILE_MARGIN = 20;
 const ENEMY_PROJECTILE_MARGIN = 20;
 
-export function nextPlayerProjectileY(y: number, delta: number): number {
-  return y - PLAYER_PROJECTILE_SPEED * delta / 1000;
+export function nextPlayerProjectileY(y: number, delta: number, speed = PLAYER_PROJECTILE_SPEED): number {
+  return y - speed * delta / 1000;
 }
 
 export function isPlayerProjectileOutsidePlayfield(y: number): boolean {
