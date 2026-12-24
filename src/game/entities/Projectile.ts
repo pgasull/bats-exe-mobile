@@ -1,4 +1,10 @@
 import Phaser from 'phaser';
+import {
+  isEnemyProjectileOutsidePlayfield,
+  isPlayerProjectileOutsidePlayfield,
+  nextEnemyProjectileY,
+  nextPlayerProjectileY
+} from '../systems/ProjectileBehavior';
 
 /** Player projectile display object and its movement speed. */
 export class PlayerProjectile {
@@ -15,11 +21,11 @@ export class PlayerProjectile {
   }
 
   update(delta: number): void {
-    this.sprite.y -= this.speed * delta / 1000;
+    this.sprite.y = nextPlayerProjectileY(this.sprite.y, delta);
   }
 
   isOutsidePlayfield(): boolean {
-    return this.sprite.y < -20;
+    return isPlayerProjectileOutsidePlayfield(this.sprite.y);
   }
 
   destroy(): void {
@@ -30,19 +36,17 @@ export class PlayerProjectile {
 /** Standard enemy projectile that travels straight down the playfield. */
 export class EnemyProjectile {
   readonly sprite: Phaser.GameObjects.Arc;
-  private readonly speed = 190;
-
   constructor(scene: Phaser.Scene, x: number, y: number) {
     this.sprite = scene.add.circle(x, y, 5, 0xfb7185).setDepth(10);
     this.sprite.setStrokeStyle(2, 0xfda4af, 0.9);
   }
 
   update(delta: number): void {
-    this.sprite.y += this.speed * delta / 1000;
+    this.sprite.y = nextEnemyProjectileY(this.sprite.y, delta);
   }
 
   isOutsidePlayfield(_width: number, height: number): boolean {
-    return this.sprite.y > height + 20;
+    return isEnemyProjectileOutsidePlayfield(this.sprite.y, height);
   }
 
   destroy(): void {
