@@ -13,6 +13,7 @@ import { PickupDropPolicy } from '../systems/PickupDropPolicy';
 import { RunState } from '../systems/RunState';
 import { findCollisionIndex, isWithinCollisionRadius } from '../systems/CombatResolver';
 import { initialEnemyShotAt, nextEnemyShotAt, updateEnemyMotion } from '../systems/EnemyBehavior';
+import { isPickupCollected, isPickupExpired } from '../systems/PickupBehavior';
 
 interface Enemy {
   sprite: Phaser.GameObjects.Container;
@@ -444,15 +445,15 @@ export class GameScene extends Phaser.Scene {
       entry.age += delta;
       entry.pickup.update(delta);
 
-      if (entry.age >= 8000 || entry.pickup.sprite.y > this.scale.height + 24) {
+      if (isPickupExpired(entry.age, entry.pickup.sprite.y, this.scale.height)) {
         entry.pickup.destroy();
         this.crystalPickups.splice(index, 1);
         continue;
       }
 
-      if (Phaser.Math.Distance.Between(
-        this.ship.x, this.ship.y, entry.pickup.sprite.x, entry.pickup.sprite.y
-      ) < 28) {
+      if (isPickupCollected(
+        entry.pickup.sprite.x, entry.pickup.sprite.y, this.ship.x, this.ship.y, 28
+      )) {
         const gainedLife = this.weaponSystem.collect(entry.pickup.type, time);
         entry.pickup.destroy();
         this.crystalPickups.splice(index, 1);
@@ -503,12 +504,14 @@ export class GameScene extends Phaser.Scene {
       const entry = this.heartPickups[index];
       entry.age += delta;
       entry.pickup.update(delta);
-      if (entry.age >= 8000 || entry.pickup.sprite.y > this.scale.height + 24) {
+      if (isPickupExpired(entry.age, entry.pickup.sprite.y, this.scale.height)) {
         entry.pickup.destroy();
         this.heartPickups.splice(index, 1);
         continue;
       }
-      if (Phaser.Math.Distance.Between(this.ship.x, this.ship.y, entry.pickup.sprite.x, entry.pickup.sprite.y) < 30) {
+      if (isPickupCollected(
+        entry.pickup.sprite.x, entry.pickup.sprite.y, this.ship.x, this.ship.y, 30
+      )) {
         entry.pickup.destroy();
         this.heartPickups.splice(index, 1);
         this.runState.addLife();
