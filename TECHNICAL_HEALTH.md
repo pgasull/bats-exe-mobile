@@ -1,14 +1,14 @@
 # BATS.EXE — Technical Health Audit
 
 **Audit date:** 2026-12-24  
-**Audited revision:** post-`CombatResolver` extraction  
+**Audited revision:** post-`PickupBehavior` extraction  
 **Scope:** Current TypeScript/Phaser codebase, build workflow, PWA configuration and repository structure. This is a source/configuration review, not a real-device performance benchmark.
 
 ## Executive summary
 
 BATS.EXE has a sound lightweight foundation: Phaser 3.90, TypeScript strict mode, Vite, a data-driven campaign definition and static hosting. The current playable build should be preserved while the codebase is made easier to extend.
 
-The main engineering risk is concentration of responsibilities in `GameScene`. A lightweight Vitest suite now exercises deterministic campaign, weapon-timer, pickup-drop and run score/life rules. The suite is an initial safety net, not full gameplay coverage; Phaser scene integration still needs tests; deterministic collision rules now have unit coverage.
+The main engineering risk is concentration of responsibilities in `GameScene`. A lightweight Vitest suite exercises deterministic campaign, weapon-timer, pickup-drop, pickup-lifecycle and run score/life rules. The suite is an initial safety net, not full gameplay coverage; Phaser scene integration still needs tests; deterministic collision rules now have unit coverage.
 
 ## Findings
 
@@ -20,7 +20,8 @@ The main engineering risk is concentration of responsibilities in `GameScene`. A
 - `RunState` now owns score and life state outside `GameScene`; the scene delegates score awards, life pickups, damage and run resets to it.
 - `CombatResolver` owns pure point-to-point collision checks and reverse-priority target selection; `GameScene` retains Phaser object lifecycle and applies hit side effects.
 - `EnemyBehavior` owns deterministic enemy movement curves and regular-shot timing; `GameScene` applies the resulting transforms and retains Phaser sprite, projectile, collision and removal lifecycle.
-- `ProjectileBehavior` owns vertical projectile movement and playfield-boundary rules; the projectile entities retain Phaser display-object creation/destruction, while `GameScene` retains array iteration and collision side effects.
+- `ProjectileBehavior` owns vertical projectile movement and playfield-boundary rules; projectile entities retain Phaser display-object creation/destruction, while `GameScene` retains array iteration and collision side effects.
+- `PickupBehavior` owns pickup movement calculations, lifetime/playfield expiry and strict-radius collection checks. Pickup entities retain Phaser presentation and display-object lifecycle; `GameScene` retains collection effects, upgrade/life state changes and HUD updates.
 - `WeaponSystem` owns timed upgrade effects. Deterministic pickup probability, weighted crystal selection and heart-drop policy have been extracted into `PickupDropPolicy`.
 - Entities such as `MutantBat`, `PlayerShip` and pickups mainly own Phaser display objects; their movement/lifecycle rules remain in the scene.
 
@@ -39,7 +40,7 @@ Avoid introducing an elaborate entity-component framework or dependency-injectio
 ### 2. Automated testing — high priority
 
 - Vitest is configured and `npm test` runs the deterministic unit-test suite.
-- The current suite contains 32 tests across `CampaignDirector`, `WeaponSystem`, `PickupDropPolicy`, `RunState`, `CombatResolver` and `EnemyBehavior`.
+- The current suite contains 43 tests across `CampaignDirector`, `WeaponSystem`, `PickupDropPolicy`, `RunState`, `CombatResolver`, `EnemyBehavior`, `ProjectileBehavior` and `PickupBehavior`.
 - Coverage includes campaign lifecycle/progress, upgrade expiry/pause/resume/refresh/reset, crystal weighting and thresholds, heart probability/guarantee/cooldown and policy reset.
 - Phaser scene integration remains uncovered; collision thresholds/priority, score/life state, enemy movement curves, shot timing, projectile movement and despawn boundaries are covered by `CombatResolver`, `RunState`, `EnemyBehavior` and `ProjectileBehavior` tests.
 
@@ -51,7 +52,7 @@ Avoid introducing an elaborate entity-component framework or dependency-injectio
 - GitHub Actions uses `npm ci` with the npm cache, so CI installs the exact dependency tree recorded in the lockfile.
 - The workflow runs typecheck, unit tests and production build as separate named gates before deployment.
 
-**Status:** dependency installation is reproducible in CI. Run `51531472324` passed `npm ci`, typecheck, all 27 unit tests, production build, artifact upload and GitHub Pages deployment. Keep the lockfile in sync with `package.json` when dependencies change.
+**Status:** dependency installation is reproducible in CI. Run `51531472324` passed `npm ci`, typecheck, all 43 unit tests, production build, artifact upload and GitHub Pages deployment. Keep the lockfile in sync with `package.json` when dependencies change.
 
 ### 4. Performance and resource lifecycle — medium priority; requires profiling
 
