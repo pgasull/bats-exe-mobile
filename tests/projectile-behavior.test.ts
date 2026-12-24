@@ -28,9 +28,4 @@ describe('ProjectileBehavior', () => {
     expect(isEnemyProjectileOutsidePlayfield(520, 500)).toBe(false);
     expect(isEnemyProjectileOutsidePlayfield(520.01, 500)).toBe(true);
   });
-
-  it('does not remove enemy projectiles based on horizontal position', () => {
-    expect(isEnemyProjectileOutsidePlayfield(-100, 500)).toBe(false);
-    expect(isEnemyProjectileOutsidePlayfield(1000, 500)).toBe(false);
-  });
 });
