@@ -139,7 +139,7 @@ src/
     data/             Authored campaign and stage definitions
     entities/         Player, enemies, projectiles and pickups
     scenes/            Phaser scenes and orchestration
-    systems/           Combat, campaign, wave, weapon, audio and run-state rules
+    systems/           Combat, enemy behaviour, campaign, wave, weapon, audio and run-state rules
     config.ts          Game configuration
   main.ts              Application entry point
   style.css            Full-screen mobile layout
