@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { nextPickupY } from '../systems/PickupBehavior';
 import type { CrystalType } from '../systems/WeaponSystem';
 
 const CRYSTAL_COLORS: Record<CrystalType, number> = {
@@ -36,7 +37,7 @@ export class CrystalPickup {
   }
 
   update(delta: number): void {
-    this.sprite.y += this.speed * delta / 1000;
+    this.sprite.y = nextPickupY(this.sprite.y, delta, this.speed);
   }
 
   destroy(): void {
