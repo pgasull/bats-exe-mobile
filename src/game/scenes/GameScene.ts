@@ -12,6 +12,7 @@ import { CampaignDirector } from '../systems/CampaignDirector';
 import { PickupDropPolicy } from '../systems/PickupDropPolicy';
 import { RunState } from '../systems/RunState';
 import { findCollisionIndex, isWithinCollisionRadius } from '../systems/CombatResolver';
+import { initialEnemyShotAt, nextEnemyShotAt, updateEnemyMotion } from '../systems/EnemyBehavior';
 
 interface Enemy {
   sprite: Phaser.GameObjects.Container;
@@ -228,7 +229,7 @@ export class GameScene extends Phaser.Scene {
         speed: spawn.speed,
         phase: spawn.phase,
         movement: spawn.movement,
-        nextShotAt: time + 1800 + Phaser.Math.Between(0, 900),
+        nextShotAt: initialEnemyShotAt(time, (min, max) => Phaser.Math.Between(min, max)),
       });
     }
     this.refreshCampaignHud();
@@ -359,25 +360,22 @@ export class GameScene extends Phaser.Scene {
   private updateEnemies(delta: number, time: number): void {
     for (let index = this.enemies.length - 1; index >= 0; index -= 1) {
       const enemy = this.enemies[index];
-      enemy.age += delta / 1000 * this.weaponSystem.enemySpeedMultiplier;
-      const formationSway = Math.sin(enemy.age * 1.55 + enemy.phase);
-      if (enemy.movement === 'diver') {
-        const tracking = Math.min(enemy.age * 0.55, 0.7);
-        enemy.sprite.x = enemy.baseX
-          + formationSway * 42
-          + (this.ship.x - enemy.baseX) * tracking;
-        enemy.sprite.y = enemy.baseY
-          + enemy.age * enemy.speed
-          + enemy.age * enemy.age * 48;
-        enemy.sprite.rotation = Phaser.Math.Clamp(formationSway * 0.2, -0.3, 0.3);
-      } else {
-        enemy.sprite.y = enemy.baseY + enemy.age * enemy.speed;
-        enemy.sprite.x = enemy.baseX + formationSway * 64;
-        enemy.sprite.rotation = formationSway * 0.16;
-      }
+      const motion = updateEnemyMotion(
+        enemy,
+        delta,
+        this.weaponSystem.enemySpeedMultiplier,
+        this.ship.x
+      );
+      enemy.age = motion.age;
+      enemy.sprite.setPosition(motion.x, motion.y);
+      enemy.sprite.rotation = motion.rotation;
+
       if (time >= enemy.nextShotAt) {
         this.fireEnemyAttack(enemy);
-        enemy.nextShotAt = time + 2600 + Phaser.Math.Between(0, 900);
+        enemy.nextShotAt = nextEnemyShotAt(
+          time,
+          (min, max) => Phaser.Math.Between(min, max)
+        );
       }
 
       const shipCollidesWithEnemy = isWithinCollisionRadius(
