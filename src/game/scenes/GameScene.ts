@@ -10,6 +10,7 @@ import { HeartPickup } from '../entities/HeartPickup';
 import { WeaponSystem, type CrystalType } from '../systems/WeaponSystem';
 import { CampaignDirector } from '../systems/CampaignDirector';
 import { PickupDropPolicy } from '../systems/PickupDropPolicy';
+import { RunState } from '../systems/RunState';
 
 interface Enemy {
   sprite: Phaser.GameObjects.Container;
@@ -49,8 +50,7 @@ export class GameScene extends Phaser.Scene {
   private upgradeIcons!: Phaser.GameObjects.Text[];
   private upgradeBars!: Phaser.GameObjects.Graphics[];
   private readonly pickupDropPolicy = new PickupDropPolicy();
-  private score = 0;
-  private lives = 3;
+  private readonly runState = new RunState();
   private firePointerId: number | null = null;
   private firing = false;
   private gameOver = false;
@@ -71,8 +71,7 @@ export class GameScene extends Phaser.Scene {
     this.heartPickups = [];
     this.pickupDropPolicy.reset();
     this.weaponSystem.reset();
-    this.score = 0;
-    this.lives = 3;
+    this.runState.reset();
     this.firePointerId = null;
     this.firing = false;
     this.gameOver = false;
@@ -350,8 +349,8 @@ export class GameScene extends Phaser.Scene {
           enemy.sprite.destroy();
           this.enemies.splice(enemyIndex, 1);
           this.tryDropCrystal(enemy.sprite.x, enemy.sprite.y);
-          this.score += 100;
-          this.scoreLabel.setText(`SCORE ${this.score.toString().padStart(5, '0')}`);
+          this.runState.addScore(100);
+          this.scoreLabel.setText(`SCORE ${this.runState.score.toString().padStart(5, '0')}`);
           projectile.destroy();
           this.projectiles.splice(index, 1);
           hit = true;
@@ -461,8 +460,8 @@ export class GameScene extends Phaser.Scene {
         entry.pickup.destroy();
         this.crystalPickups.splice(index, 1);
         ArcadeAudio.menu();
-        if (gainedLife) this.lives += 1;
-        this.livesLabel.setText(`LIVES  ${'♥ '.repeat(this.lives).trim() || '—'}`);
+        if (gainedLife) this.runState.addLife();
+        this.livesLabel.setText(`LIVES  ${'♥ '.repeat(this.runState.lives).trim() || '—'}`);
         this.refreshUpgradeHud();
       }
     }
@@ -515,8 +514,8 @@ export class GameScene extends Phaser.Scene {
       if (Phaser.Math.Distance.Between(this.ship.x, this.ship.y, entry.pickup.sprite.x, entry.pickup.sprite.y) < 30) {
         entry.pickup.destroy();
         this.heartPickups.splice(index, 1);
-        this.lives += 1;
-        this.livesLabel.setText(`LIVES  ${'♥ '.repeat(this.lives).trim()}`);
+        this.runState.addLife();
+        this.livesLabel.setText(`LIVES  ${'♥ '.repeat(this.runState.lives).trim()}`);
         ArcadeAudio.menu();
       }
     }
@@ -525,10 +524,10 @@ export class GameScene extends Phaser.Scene {
   private damageShip(): void {
     if (this.time.now < this.invulnerableUntil) return;
     ArcadeAudio.hit();
-    this.lives -= 1;
+    const remainingLives = this.runState.loseLife();
     this.invulnerableUntil = this.time.now + 1250;
-    this.livesLabel.setText(`${'♥ '.repeat(this.lives).trim() || '—'}`);
-    if (this.lives <= 0) {
+    this.livesLabel.setText(`${'♥ '.repeat(remainingLives).trim() || '—'}`);
+    if (remainingLives <= 0) {
       ArcadeAudio.explosion();
       this.showGameOver();
     }
@@ -606,7 +605,7 @@ export class GameScene extends Phaser.Scene {
       fontStyle: 'bold'
     }).setOrigin(0.5).setDepth(31);
     this.add.text(this.scale.width / 2, this.scale.height / 2 + 5,
-      `FINAL SCORE  ${this.score.toString().padStart(5, '0')}\nTAP TO RESTART`, {
+      `FINAL SCORE  ${this.runState.score.toString().padStart(5, '0')}\nTAP TO RESTART`, {
         fontFamily: 'monospace',
         fontSize: '12px',
         color: '#e9d5ff',
