@@ -407,7 +407,7 @@ export class GameScene extends Phaser.Scene {
     for (let index = this.enemyProjectiles.length - 1; index >= 0; index -= 1) {
       const projectile = this.enemyProjectiles[index];
       projectile.update(delta);
-      if (projectile.isOutsidePlayfield(this.scale.width, this.scale.height)) {
+      if (projectile.isOutsidePlayfield(this.scale.height)) {
         projectile.destroy();
         this.enemyProjectiles.splice(index, 1);
         continue;
