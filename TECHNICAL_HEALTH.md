@@ -35,9 +35,9 @@ Avoid introducing an elaborate entity-component framework or dependency-injectio
 ### 2. Automated testing — high priority
 
 - Vitest is configured and `npm test` runs the deterministic unit-test suite.
-- The current suite contains 15 tests across `CampaignDirector`, `WeaponSystem` and `PickupDropPolicy`.
+- The current suite contains 21 tests across `CampaignDirector`, `WeaponSystem`, `PickupDropPolicy` and `RunState`.
 - Coverage includes campaign lifecycle/progress, upgrade expiry/pause/resume/refresh/reset, crystal weighting and thresholds, heart probability/guarantee/cooldown and policy reset.
-- Scoring/lives rules, combat resolution and Phaser scene integration remain uncovered.
+- Combat resolution and Phaser scene integration remain uncovered; score/life state is covered by `RunState` tests.
 
 **Next recommendation:** extend tests around extracted gameplay rules as those boundaries are introduced. Keep tests independent of Phaser rendering wherever possible.
 
