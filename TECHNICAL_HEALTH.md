@@ -96,7 +96,7 @@ Follow the agreed delivery loop for each slice:
 5. **Next point** — only then start the next slice.
 
 Suggested technical work order:
-1. Refactor `GameScene` incrementally into focused systems, keeping behaviour unchanged and tests green; extend tests for each extracted rule.
+1. Continue refactoring `GameScene` incrementally into focused systems, keeping behaviour unchanged and tests green; extend tests for each extracted rule.
 2. Audit and remove dead code, stale comments, unused dependencies and obsolete documentation.
 4. Optimise the cockpit panorama and measure runtime performance.
 5. Validate scene/app lifecycle, PWA install/offline/update and real-device behaviour.
