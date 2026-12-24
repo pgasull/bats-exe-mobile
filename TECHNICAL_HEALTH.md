@@ -1,14 +1,14 @@
 # BATS.EXE — Technical Health Audit
 
 **Audit date:** 2026-12-24  
-**Audited revision:** post-`RunState` extraction  
+**Audited revision:** post-`CombatResolver` extraction  
 **Scope:** Current TypeScript/Phaser codebase, build workflow, PWA configuration and repository structure. This is a source/configuration review, not a real-device performance benchmark.
 
 ## Executive summary
 
 BATS.EXE has a sound lightweight foundation: Phaser 3.90, TypeScript strict mode, Vite, a data-driven campaign definition and static hosting. The current playable build should be preserved while the codebase is made easier to extend.
 
-The main engineering risk is concentration of responsibilities in `GameScene`. A lightweight Vitest suite now exercises deterministic campaign, weapon-timer, pickup-drop and run score/life rules. The suite is an initial safety net, not full gameplay coverage; combat resolution and scene integration still need tests.
+The main engineering risk is concentration of responsibilities in `GameScene`. A lightweight Vitest suite now exercises deterministic campaign, weapon-timer, pickup-drop and run score/life rules. The suite is an initial safety net, not full gameplay coverage; Phaser scene integration still needs tests; deterministic collision rules now have unit coverage.
 
 ## Findings
 
@@ -18,6 +18,7 @@ The main engineering risk is concentration of responsibilities in `GameScene`. A
 - `CampaignDirector` and `WaveDirector` provide useful boundaries: campaign state is data-driven and wave formation generation is separated from scene orchestration.
 - `PickupDropPolicy` is a pure deterministic policy with an injected random source, now covered by unit tests.
 - `RunState` now owns score and life state outside `GameScene`; the scene delegates score awards, life pickups, damage and run resets to it.
+- `CombatResolver` owns pure point-to-point collision checks and reverse-priority target selection; `GameScene` retains Phaser object lifecycle and applies hit side effects.
 - `WeaponSystem` owns timed upgrade effects. Deterministic pickup probability, weighted crystal selection and heart-drop policy have been extracted into `PickupDropPolicy`.
 - Entities such as `MutantBat`, `PlayerShip` and pickups mainly own Phaser display objects; their movement/lifecycle rules remain in the scene.
 
@@ -36,9 +37,9 @@ Avoid introducing an elaborate entity-component framework or dependency-injectio
 ### 2. Automated testing — high priority
 
 - Vitest is configured and `npm test` runs the deterministic unit-test suite.
-- The current suite contains 21 tests across `CampaignDirector`, `WeaponSystem`, `PickupDropPolicy` and `RunState`.
+- The current suite contains 27 tests across `CampaignDirector`, `WeaponSystem`, `PickupDropPolicy`, `RunState` and `CombatResolver`.
 - Coverage includes campaign lifecycle/progress, upgrade expiry/pause/resume/refresh/reset, crystal weighting and thresholds, heart probability/guarantee/cooldown and policy reset.
-- Combat resolution and Phaser scene integration remain uncovered; score/life state is covered by `RunState` tests.
+- Phaser scene integration remains uncovered; collision thresholds/priority and score/life state are covered by `CombatResolver` and `RunState` tests.
 
 **Next recommendation:** extend tests around extracted gameplay rules as those boundaries are introduced. Keep tests independent of Phaser rendering wherever possible.
 
@@ -48,12 +49,12 @@ Avoid introducing an elaborate entity-component framework or dependency-injectio
 - GitHub Actions uses `npm ci` with the npm cache, so CI installs the exact dependency tree recorded in the lockfile.
 - The workflow runs typecheck, unit tests and production build as separate named gates before deployment.
 
-**Status:** dependency installation is reproducible in CI. Run `51530859239` passed `npm ci`, typecheck, all 21 unit tests, production build, artifact upload and GitHub Pages deployment. Keep the lockfile in sync with `package.json` when dependencies change.
+**Status:** dependency installation is reproducible in CI. Run `51531472324` passed `npm ci`, typecheck, all 27 unit tests, production build, artifact upload and GitHub Pages deployment. Keep the lockfile in sync with `package.json` when dependencies change.
 
 ### 4. Performance and resource lifecycle — medium priority; requires profiling
 
 - Gameplay uses manual array iteration and distance checks rather than Phaser Arcade Physics. With current small formations this is likely reasonable; measure before replacing it.
-- Projectile-to-enemy collision is a nested loop. Its cost grows with projectile and enemy counts, so it should be monitored as enemy density increases.
+- Projectile-to-enemy collision still performs a reverse scan of enemies for each projectile via `CombatResolver`; its cost grows with projectile and enemy counts, so monitor it as enemy density increases.
 - Scenes create many short-lived display objects and tweens (pickups, stage overlays, projectiles). Phaser scene shutdown cleans scene-owned objects, but restart/background-resume paths need explicit device validation.
 - `LaunchScene` updates 105 star objects every frame. This is bounded and likely acceptable, but should be included in profiling on lower-end phones.
 - No object pooling is currently present. Do not add pooling until profiling demonstrates allocation/GC pressure; premature pooling would increase lifecycle complexity.
@@ -97,9 +98,9 @@ Follow the agreed delivery loop for each slice:
 5. **Next point** — only then start the next slice.
 
 Suggested technical work order:
-1. Continue refactoring `GameScene` incrementally into focused systems, keeping behaviour unchanged and tests green; next prioritise combat resolution and enemy lifecycle boundaries.
+1. Continue refactoring `GameScene` incrementally into focused systems, keeping behaviour unchanged and tests green; next prioritise enemy lifecycle and attack/damage boundaries.
 2. Audit and remove dead code, stale comments, unused dependencies and obsolete documentation.
-4. Optimise the cockpit panorama and measure runtime performance.
+3. Optimise the cockpit panorama and measure runtime performance.
 5. Validate scene/app lifecycle, PWA install/offline/update and real-device behaviour.
 6. Reassess native packaging only if/when an App Store or Google Play release becomes an active goal.
 
