@@ -33,7 +33,7 @@ The original DOS game is a creative and gameplay reference only. This project do
 
 ### Implemented
 - Portrait-first, responsive game canvas.
-- Initial retro title screen with animated starfield and New Game transition (to be evolved into the v1.0 cockpit presentation).
+- Cockpit-style title screen with an animated starfield, tactile `NEW GAME` control and original 2D wormhole/warp launch sequence.
 - Player spacecraft with keyboard and virtual joystick movement.
 - Dedicated hold-to-fire control on touch devices; Space-key firing on desktop.
 - Procedurally drawn mutant bat enemies.
@@ -49,7 +49,6 @@ The original DOS game is a creative and gameplay reference only. This project do
 - Bonus rounds and their score rewards.
 - Final multi-phase boss.
 - Victory/results flow, best-score persistence and complete restart loop.
-- Cockpit-style title screen and original wormhole/warp launch animation.
 - Full-run functional QA, mobile device and PWA/offline validation.
 
 ## How to play
@@ -140,7 +139,7 @@ src/
     data/             Authored campaign and stage definitions
     entities/         Player, enemies, projectiles and pickups
     scenes/            Phaser scenes and orchestration
-    systems/           Campaign, wave, weapon, audio and drop rules
+    systems/           Combat, campaign, wave, weapon, audio and run-state rules
     config.ts          Game configuration
   main.ts              Application entry point
   style.css            Full-screen mobile layout
