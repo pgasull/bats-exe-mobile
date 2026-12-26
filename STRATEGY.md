@@ -1,6 +1,6 @@
 # BATS.EXE — Gameplay Strategy & Roadmap
 
-Last updated: 2026-12-24
+Last updated: 2026-12-26
 
 ## 1. Strategic direction
 
@@ -74,6 +74,19 @@ Four timed crystal families are implemented:
 - Pickups expire after 8 seconds or after crossing the lower playfield margin.
 - Drop probability, weighted crystal selection, heart guarantee and cooldown are implemented in a deterministic policy and covered by unit tests. Balance remains open to playtesting, not structural refactoring.
 
+### World design and stage-to-stage continuity
+
+The five stages should feel like one continuous space journey rather than isolated combat screens. This is a design requirement to develop across M3 and M4, not an implementation task for the current technical-health work.
+
+- Give each stage a distinct visual identity through its background, palette, environmental details and atmosphere.
+- Add a short 2–3 second transition between regular stages: clear remaining combat effects, show the spacecraft accelerating or entering a brief warp, transition the space environment, then introduce the next stage title and `READY? GO!`.
+- Preserve score, lives and active weapon progression across transitions; the transition must not reset run state.
+- Keep the sequence concise so it adds atmosphere without interrupting arcade pacing.
+- Design a more dramatic, bespoke transition into the final boss encounter as part of M4.
+- Treat the exact transition visuals, audio cues and timing as world-design decisions to validate in playtesting.
+
+This is a planned design idea only. Do not implement it until the relevant M3/M4 work is scheduled.
+
 ### v1.0 run structure
 
 | Segment | Design intent |
@@ -145,6 +158,8 @@ Implemented:
 
 Remaining:
 - Bonus rounds and score rewards.
+- Define the five-stage world identity and visual/environmental progression.
+- Design the short between-stage warp/space transition and validate its pacing.
 - Full campaign pacing and difficulty playtesting.
 - Score bonuses and best-score persistence.
 
@@ -152,6 +167,7 @@ Remaining:
 **Status: pending.**
 
 - Design and implement an original multi-phase final boss.
+- Design a distinct, more dramatic transition from Stage 5 into the final boss encounter as part of the world presentation.
 - Add readable boss attacks and phase/health feedback.
 - Implement boss defeat, victory state and end-of-run results.
 - Ensure victory and Game Over both show final score and offer a clean restart.
