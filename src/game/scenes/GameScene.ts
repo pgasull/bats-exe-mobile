@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { VirtualJoystick } from '../../controls/VirtualJoystick';
 import { PlayerShip } from '../entities/PlayerShip';
 import { MutantBat } from '../entities/MutantBat';
+import { MutantBatBrute } from '../entities/MutantBatBrute';
 import { EnemyProjectile, PlayerProjectile } from '../entities/Projectile';
 import { WaveDirector, type EnemyMovement } from '../systems/WaveDirector';
 import { ArcadeAudio } from '../systems/ArcadeAudio';
@@ -14,6 +15,8 @@ import { RunState } from '../systems/RunState';
 import { findCollisionIndex, isWithinCollisionRadius } from '../systems/CombatResolver';
 import { initialEnemyShotAt, nextEnemyShotAt, updateEnemyMotion } from '../systems/EnemyBehavior';
 import { isPickupCollected, isPickupExpired } from '../systems/PickupBehavior';
+import { hitBrute, isBruteDefeated, splitBatOffsets, updateBruteMotion } from '../systems/BruteBehavior';
+import type { EnemyKind } from '../systems/WaveDirector';
 
 interface Enemy {
   sprite: Phaser.GameObjects.Container;
@@ -24,6 +27,9 @@ interface Enemy {
   phase: number;
   movement: EnemyMovement;
   nextShotAt: number;
+  kind: EnemyKind;
+  hits: number;
+  knockbackRemainingMs: number;
 }
 
 export class GameScene extends Phaser.Scene {
@@ -221,7 +227,9 @@ export class GameScene extends Phaser.Scene {
     const wave = this.campaignDirector.beginWave();
     const formation = this.waveDirector.createFormation(wave, this.scale.width);
     for (const spawn of formation) {
-      const enemy = new MutantBat(this, spawn.x, spawn.y);
+      const enemy = spawn.kind === 'brute'
+        ? new MutantBatBrute(this, spawn.x, spawn.y)
+        : new MutantBat(this, spawn.x, spawn.y);
       this.enemies.push({
         sprite: enemy,
         age: 0,
@@ -231,6 +239,9 @@ export class GameScene extends Phaser.Scene {
         phase: spawn.phase,
         movement: spawn.movement,
         nextShotAt: initialEnemyShotAt(time, (min, max) => Phaser.Math.Between(min, max)),
+        kind: spawn.kind,
+        hits: 0,
+        knockbackRemainingMs: 0,
       });
     }
     this.refreshCampaignHud();
@@ -348,10 +359,38 @@ export class GameScene extends Phaser.Scene {
       if (enemyIndex === -1) continue;
 
       const enemy = this.enemies[enemyIndex];
-      enemy.sprite.destroy();
-      this.enemies.splice(enemyIndex, 1);
-      this.tryDropCrystal(enemy.sprite.x, enemy.sprite.y);
-      this.runState.addScore(100);
+      if (enemy.kind === 'brute') {
+        enemy.hits += 1;
+        const state = hitBrute({
+          x: enemy.sprite.x,
+          y: enemy.sprite.y,
+          hits: enemy.hits - 1,
+          knockbackRemainingMs: enemy.knockbackRemainingMs
+        });
+        enemy.hits = state.hits;
+        enemy.knockbackRemainingMs = state.knockbackRemainingMs;
+        enemy.sprite.setTint(0xffffff);
+        this.time.delayedCall(90, () => {
+          if (enemy.sprite.active) enemy.sprite.clearTint();
+        });
+        this.tweens.add({ targets: enemy.sprite, scaleX: 1.08, scaleY: 0.92, duration: 70, yoyo: true });
+        if (isBruteDefeated(state)) {
+          const x = enemy.sprite.x;
+          const y = enemy.sprite.y;
+          enemy.sprite.destroy();
+          this.enemies.splice(enemyIndex, 1);
+          this.spawnBruteFragments(x, y, time);
+          this.tryDropCrystal(x, y);
+          this.runState.addScore(250);
+        }
+      } else {
+        const x = enemy.sprite.x;
+        const y = enemy.sprite.y;
+        enemy.sprite.destroy();
+        this.enemies.splice(enemyIndex, 1);
+        this.tryDropCrystal(x, y);
+        this.runState.addScore(100);
+      }
       this.scoreLabel.setText(`SCORE ${this.runState.score.toString().padStart(5, '0')}`);
       projectile.destroy();
       this.projectiles.splice(index, 1);
