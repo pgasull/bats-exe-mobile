@@ -1,5 +1,5 @@
 export const BRUTE_MAX_HITS = 12;
-export const BRUTE_SPEED = 63;
+export const BRUTE_SPEED = 94.5;
 export const BRUTE_KNOCKBACK_PX = 28;
 export const BRUTE_KNOCKBACK_DURATION_MS = 160;
 export const BRUTE_SPLIT_COUNT = 4;
