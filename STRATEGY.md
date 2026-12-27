@@ -125,8 +125,8 @@ Implemented foundation:
 - Player/enemy projectiles, collision, score, lives and damage feedback.
 - Temporary invulnerability and Game Over/restart.
 - Standard enemy fire travels vertically downward without a telegraph.
-- Mutant Bat Brute: slow direct pursuit, 12-hit durability, per-hit upward knockback, split into four standard bats on defeat, and a short particle burst.
-- Brute encounters are authored from Stage 2 and become more frequent through Stage 5.
+- Mutant Bat Brute: pursuit at 94.5 px/s, 12-hit durability, per-hit upward knockback, split into four standard bats on defeat, and a short particle burst.
+- Brute encounters are authored from Stage 2 and become more frequent through Stage 5. All authored wave enemy counts have been doubled for the current playtest pass.
 
 Remaining:
 - Expand the enemy roster and distinct attack patterns.
