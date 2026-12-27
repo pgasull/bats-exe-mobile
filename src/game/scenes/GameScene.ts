@@ -151,7 +151,7 @@ export class GameScene extends Phaser.Scene {
       this.fireShot(time);
     }
     this.weaponSystem.update(time);
-    this.updateProjectiles(delta);
+    this.updateProjectiles(time, delta);
     this.updateEnemyProjectiles(delta);
     this.updateCrystalPickups(delta, time);
     this.refreshUpgradeHud();
@@ -340,7 +340,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private updateProjectiles(delta: number): void {
+  private updateProjectiles(time: number, delta: number): void {
     for (let index = this.projectiles.length - 1; index >= 0; index -= 1) {
       const projectile = this.projectiles[index];
       projectile.update(delta);
@@ -351,11 +351,19 @@ export class GameScene extends Phaser.Scene {
         continue;
       }
 
-      const enemyIndex = findCollisionIndex(
-        { x: projectile.sprite.x, y: projectile.sprite.y },
-        this.enemies.map(({ sprite }) => ({ x: sprite.x, y: sprite.y })),
-        23
-      );
+      let enemyIndex = -1;
+      for (let targetIndex = this.enemies.length - 1; targetIndex >= 0; targetIndex -= 1) {
+        const target = this.enemies[targetIndex];
+        const radius = target.kind === 'brute' ? 36 : 23;
+        if (isWithinCollisionRadius(
+          { x: projectile.sprite.x, y: projectile.sprite.y },
+          { x: target.sprite.x, y: target.sprite.y },
+          radius
+        )) {
+          enemyIndex = targetIndex;
+          break;
+        }
+      }
       if (enemyIndex === -1) continue;
 
       const enemy = this.enemies[enemyIndex];
@@ -406,7 +414,7 @@ export class GameScene extends Phaser.Scene {
           y: enemy.sprite.y,
           hits: enemy.hits,
           knockbackRemainingMs: enemy.knockbackRemainingMs
-        }, this.ship.x, this.ship.y, delta);
+        }, this.ship.x, this.ship.y, delta * this.weaponSystem.enemySpeedMultiplier);
         enemy.knockbackRemainingMs = motion.knockbackRemainingMs;
         enemy.sprite.setPosition(motion.x, motion.y);
         enemy.sprite.rotation = Phaser.Math.Clamp((this.ship.x - enemy.sprite.x) / 180, -0.22, 0.22);
