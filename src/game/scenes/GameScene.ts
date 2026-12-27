@@ -12,7 +12,7 @@ import { WeaponSystem, type CrystalType } from '../systems/WeaponSystem';
 import { CampaignDirector } from '../systems/CampaignDirector';
 import { PickupDropPolicy } from '../systems/PickupDropPolicy';
 import { RunState } from '../systems/RunState';
-import { findCollisionIndex, isWithinCollisionRadius } from '../systems/CombatResolver';
+import { isWithinCollisionRadius } from '../systems/CombatResolver';
 import { initialEnemyShotAt, nextEnemyShotAt, updateEnemyMotion } from '../systems/EnemyBehavior';
 import { isPickupCollected, isPickupExpired } from '../systems/PickupBehavior';
 import { hitBrute, isBruteDefeated, splitBatOffsets, updateBruteMotion } from '../systems/BruteBehavior';
