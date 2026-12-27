@@ -15,6 +15,8 @@ export interface WaveDefinition {
   baseSpeed: number;
   /** Zero-based formation slots that use the diving movement pattern. */
   diverSlots: readonly number[];
+  /** Zero-based slots spawned as Brutes instead of standard bats. */
+  bruteSlots?: readonly number[];
   /** Delay before this wave is allowed to enter the playfield. */
   spawnDelayMs: number;
   /** Minimum delay after this wave is cleared before the next wave begins. */
@@ -72,7 +74,7 @@ export const STAGES = [
     waves: [
       wave('2-1', 'staggered', 5, 94, [2], 900, 1300),
       wave('2-2', 'v', 5, 96, [1, 3], 1000, 1400),
-      wave('2-3', 'staggered', 7, 99, [2, 4], 1100, 1600),
+      { ...wave('2-3', 'staggered', 7, 99, [2, 4], 1100, 1600), bruteSlots: [3] },
       wave('2-4', 'v', 7, 102, [1, 5], 1200, 1900)
     ]
   },
