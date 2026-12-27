@@ -9,7 +9,7 @@ export class StartScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.image('cockpit-panorama', '/bats-exe-mobile/assets/cockpit-panorama.png');
+    this.load.image('cockpit-panorama', '/bats-exe-mobile/assets/cockpit-panorama-v2.png');
   }
 
   create(): void {
