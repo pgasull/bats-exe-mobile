@@ -37,7 +37,6 @@ export function updateBruteMotion(
   shipY: number,
   delta: number
 ): BruteMotion {
-  const seconds = delta / 1000;
   const knockbackMs = Math.min(state.knockbackRemainingMs, delta);
   const normalMs = delta - knockbackMs;
   const dx = shipX - state.x;
