@@ -422,7 +422,7 @@ export class GameScene extends Phaser.Scene {
         enemy.sprite.rotation = motion.rotation;
       }
 
-      if (time >= enemy.nextShotAt) {
+      if (enemy.kind === 'standard' && time >= enemy.nextShotAt) {
         this.fireEnemyAttack(enemy);
         enemy.nextShotAt = nextEnemyShotAt(
           time,
@@ -433,7 +433,7 @@ export class GameScene extends Phaser.Scene {
       const shipCollidesWithEnemy = isWithinCollisionRadius(
         { x: this.ship.x, y: this.ship.y },
         { x: enemy.sprite.x, y: enemy.sprite.y },
-        31
+        enemy.kind === 'brute' ? 39 : 31
       );
 
       if (shipCollidesWithEnemy) {
@@ -470,8 +470,7 @@ export class GameScene extends Phaser.Scene {
         onComplete: () => particle.destroy()
       });
     }
-    this.time.delayedCall(120, () => {
-      for (const offset of splitBatOffsets()) {
+    for (const offset of splitBatOffsets()) {
         const fragment = new MutantBat(this, x + offset.x * 18, y + offset.y * 18);
         fragment.setScale(0.68);
         this.enemies.push({
@@ -487,8 +486,7 @@ export class GameScene extends Phaser.Scene {
           hits: 0,
           knockbackRemainingMs: 0
         });
-      }
-    });
+    }
   }
 
   private fireEnemyAttack(enemy: Enemy): void {
