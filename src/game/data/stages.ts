@@ -75,7 +75,7 @@ export const STAGES = [
       wave('2-1', 'staggered', 5, 94, [2], 900, 1300),
       wave('2-2', 'v', 5, 96, [1, 3], 1000, 1400),
       { ...wave('2-3', 'staggered', 7, 99, [2, 4], 1100, 1600), bruteSlots: [3] },
-      wave('2-4', 'v', 7, 102, [1, 5], 1200, 1900)
+      { ...wave('2-4', 'v', 7, 102, [1, 5], 1200, 1900), bruteSlots: [3] }
     ]
   },
   {
@@ -85,8 +85,8 @@ export const STAGES = [
     waves: [
       wave('3-1', 'v', 5, 104, [2], 900, 1300),
       wave('3-2', 'staggered', 7, 106, [1, 5], 1000, 1500),
-      wave('3-3', 'v', 7, 109, [2, 4], 1100, 1700),
-      wave('3-4', 'staggered', 9, 112, [2, 6], 1200, 2000)
+      { ...wave('3-3', 'v', 7, 109, [2, 4], 1100, 1700), bruteSlots: [3] },
+      { ...wave('3-4', 'staggered', 9, 112, [2, 6], 1200, 2000), bruteSlots: [4] }
     ]
   },
   {
@@ -95,9 +95,9 @@ export const STAGES = [
     leadsToFinalBoss: false,
     waves: [
       wave('4-1', 'staggered', 7, 114, [1, 5], 900, 1300),
-      wave('4-2', 'v', 7, 117, [2, 4], 1000, 1500),
+      { ...wave('4-2', 'v', 7, 117, [2, 4], 1000, 1500), bruteSlots: [3] },
       wave('4-3', 'staggered', 9, 120, [1, 4, 7], 1100, 1700),
-      wave('4-4', 'v', 9, 123, [2, 6], 1200, 2100)
+      { ...wave('4-4', 'v', 9, 123, [2, 6], 1200, 2100), bruteSlots: [4] }
     ]
   },
   {
@@ -106,10 +106,10 @@ export const STAGES = [
     leadsToFinalBoss: true,
     waves: [
       wave('5-1', 'v', 7, 125, [2, 4], 900, 1300),
-      wave('5-2', 'staggered', 9, 128, [1, 4, 7], 1000, 1500),
+      { ...wave('5-2', 'staggered', 9, 128, [1, 4, 7], 1000, 1500), bruteSlots: [4] },
       wave('5-3', 'v', 9, 131, [2, 6], 1100, 1700),
-      wave('5-4', 'staggered', 9, 134, [1, 4, 7], 1200, 1900),
-      wave('5-5', 'v', 11, 138, [2, 5, 8], 1300, 2300)
+      { ...wave('5-4', 'staggered', 9, 134, [1, 4, 7], 1200, 1900), bruteSlots: [4] },
+      { ...wave('5-5', 'v', 11, 138, [2, 5, 8], 1300, 2300), bruteSlots: [4, 7] }
     ]
   }
 ] as const satisfies readonly StageDefinition[];
