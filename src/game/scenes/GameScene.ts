@@ -377,10 +377,6 @@ export class GameScene extends Phaser.Scene {
         });
         enemy.hits = state.hits;
         enemy.knockbackRemainingMs = state.knockbackRemainingMs;
-        enemy.sprite.setTint(0xffffff);
-        this.time.delayedCall(90, () => {
-          if (enemy.sprite.active) enemy.sprite.clearTint();
-        });
         this.tweens.add({ targets: enemy.sprite, scaleX: 1.08, scaleY: 0.92, duration: 70, yoyo: true });
         if (isBruteDefeated(state)) {
           const x = enemy.sprite.x;
