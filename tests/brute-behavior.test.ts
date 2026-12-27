@@ -3,6 +3,7 @@ import {
   BRUTE_KNOCKBACK_DURATION_MS,
   BRUTE_MAX_HITS,
   BRUTE_SPLIT_COUNT,
+  BRUTE_SPEED,
   hitBrute,
   isBruteDefeated,
   splitBatOffsets,
@@ -29,6 +30,11 @@ describe('BruteBehavior', () => {
     const hit = hitBrute({ ...brute, knockbackRemainingMs: 40 });
     expect(hit.hits).toBe(1);
     expect(hit.knockbackRemainingMs).toBe(BRUTE_KNOCKBACK_DURATION_MS);
+  });
+
+  it('uses the increased pursuit speed while remaining below standard stage speeds', () => {
+    expect(BRUTE_SPEED).toBe(63);
+    expect(BRUTE_SPEED).toBeLessThan(82);
   });
 
   it('moves toward the ship when not in knockback', () => {
