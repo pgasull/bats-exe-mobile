@@ -60,7 +60,7 @@ All pickups expire after 8 seconds or when they leave the lower playfield margin
 
 Five authored stages and wave definitions are present. `CampaignDirector` owns stage/wave progression; `WaveDirector` creates formations. Stage introductions and a persistent progress bar are integrated into `GameScene`.
 
-The current campaign is not yet a complete v1.0 run:
+Current playtest tuning doubles the authored enemy count in every wave compared with the previous campaign baseline. The Brute pursuit speed is 94.5 px/s.\n\nThe current campaign is not yet a complete v1.0 run:
 - Bonus rounds and their score rewards are not implemented.
 - Stage 5 currently leads to a final-boss placeholder, not a playable boss.
 - Victory/results flow and best-score persistence are not implemented.
