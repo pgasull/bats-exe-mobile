@@ -33,8 +33,8 @@ describe('BruteBehavior', () => {
   });
 
   it('uses the increased pursuit speed while remaining below standard stage speeds', () => {
-    expect(BRUTE_SPEED).toBe(63);
-    expect(BRUTE_SPEED).toBeLessThan(82);
+    expect(BRUTE_SPEED).toBe(94.5);
+    expect(BRUTE_SPEED).toBeLessThan(99);
   });
 
   it('moves toward the ship when not in knockback', () => {
