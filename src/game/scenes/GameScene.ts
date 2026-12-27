@@ -400,15 +400,27 @@ export class GameScene extends Phaser.Scene {
   private updateEnemies(delta: number, time: number): void {
     for (let index = this.enemies.length - 1; index >= 0; index -= 1) {
       const enemy = this.enemies[index];
-      const motion = updateEnemyMotion(
-        enemy,
-        delta,
-        this.weaponSystem.enemySpeedMultiplier,
-        this.ship.x
-      );
-      enemy.age = motion.age;
-      enemy.sprite.setPosition(motion.x, motion.y);
-      enemy.sprite.rotation = motion.rotation;
+      if (enemy.kind === 'brute') {
+        const motion = updateBruteMotion({
+          x: enemy.sprite.x,
+          y: enemy.sprite.y,
+          hits: enemy.hits,
+          knockbackRemainingMs: enemy.knockbackRemainingMs
+        }, this.ship.x, this.ship.y, delta);
+        enemy.knockbackRemainingMs = motion.knockbackRemainingMs;
+        enemy.sprite.setPosition(motion.x, motion.y);
+        enemy.sprite.rotation = Phaser.Math.Clamp((this.ship.x - enemy.sprite.x) / 180, -0.22, 0.22);
+      } else {
+        const motion = updateEnemyMotion(
+          enemy,
+          delta,
+          this.weaponSystem.enemySpeedMultiplier,
+          this.ship.x
+        );
+        enemy.age = motion.age;
+        enemy.sprite.setPosition(motion.x, motion.y);
+        enemy.sprite.rotation = motion.rotation;
+      }
 
       if (time >= enemy.nextShotAt) {
         this.fireEnemyAttack(enemy);
@@ -433,6 +445,50 @@ export class GameScene extends Phaser.Scene {
         this.enemies.splice(index, 1);
       }
     }
+  }
+
+  private spawnBruteFragments(x: number, y: number, time: number): void {
+    ArcadeAudio.explosion();
+    const flash = this.add.circle(x, y, 12, 0xf5d0fe, 0.95).setDepth(18);
+    this.tweens.add({
+      targets: flash,
+      radius: 48,
+      alpha: 0,
+      duration: 280,
+      onComplete: () => flash.destroy()
+    });
+    for (let index = 0; index < 12; index += 1) {
+      const angle = index / 12 * Math.PI * 2;
+      const particle = this.add.circle(x, y, Phaser.Math.Between(2, 4), 0xc084fc, 1).setDepth(19);
+      this.tweens.add({
+        targets: particle,
+        x: x + Math.cos(angle) * Phaser.Math.Between(24, 48),
+        y: y + Math.sin(angle) * Phaser.Math.Between(24, 48),
+        alpha: 0,
+        scale: 0.2,
+        duration: 300,
+        onComplete: () => particle.destroy()
+      });
+    }
+    this.time.delayedCall(120, () => {
+      for (const offset of splitBatOffsets()) {
+        const fragment = new MutantBat(this, x + offset.x * 18, y + offset.y * 18);
+        fragment.setScale(0.68);
+        this.enemies.push({
+          sprite: fragment,
+          age: 0,
+          baseX: x + offset.x * 18,
+          baseY: y + offset.y * 18,
+          speed: 150,
+          phase: Phaser.Math.FloatBetween(0, Math.PI * 2),
+          movement: 'diver',
+          nextShotAt: time + 900,
+          kind: 'standard',
+          hits: 0,
+          knockbackRemainingMs: 0
+        });
+      }
+    });
   }
 
   private fireEnemyAttack(enemy: Enemy): void {
