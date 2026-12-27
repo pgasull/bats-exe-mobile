@@ -47,9 +47,15 @@ describe('BruteBehavior', () => {
 
   it('resumes pursuit after the knockback window expires', () => {
     const hit = hitBrute(brute);
-    const motion = updateBruteMotion(hit, 100, 200, 200);
-    expect(motion.y).toBeGreaterThan(brute.y);
-    expect(motion.knockbackRemainingMs).toBe(0);
+    const afterImpulse = updateBruteMotion(hit, 100, 200, 200);
+    const resumed = updateBruteMotion({
+      ...hit,
+      x: afterImpulse.x,
+      y: afterImpulse.y,
+      knockbackRemainingMs: afterImpulse.knockbackRemainingMs
+    }, 100, 200, 100);
+    expect(afterImpulse.knockbackRemainingMs).toBe(0);
+    expect(resumed.y).toBeGreaterThan(afterImpulse.y);
   });
 
   it('creates exactly four split directions', () => {
