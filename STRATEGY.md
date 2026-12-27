@@ -54,7 +54,7 @@ Movement and firing work simultaneously with separate pointers, generous touch a
 - Diver slots break formation and track toward the player's horizontal position.
 - Standard enemies fire straight down after an initial delay, then at regular intervals.
 
-The roster currently uses one procedural bat visual with formation/diver movement variants. Additional distinct enemy archetypes and boss behaviours remain future work.
+The roster now includes standard formation/diver bats and the Mutant Bat Brute. The Brute slowly pursues the ship, requires 12 hits, is pushed upward briefly by each hit, and splits into four standard bats on defeat. Its first encounter is in Stage 2; authored appearances become more frequent through Stages 3–5. The Brute uses a provisional procedural visual; final sprite design and look-and-feel polish are deferred.
 
 ### Crystal upgrades and pickups
 
@@ -117,7 +117,7 @@ Bonus rounds should punctuate the run as a change of pace and reward accuracy, s
 ## 5. v1.0 delivery roadmap
 
 ### M1 — Combat foundations and enemy behaviours
-**Status: partially implemented; further roster work and QA remain.**
+**Status: partially implemented; Brute enemy introduced, further roster work and QA remain.**
 
 Implemented foundation:
 - Player movement and continuous firing.
@@ -125,6 +125,8 @@ Implemented foundation:
 - Player/enemy projectiles, collision, score, lives and damage feedback.
 - Temporary invulnerability and Game Over/restart.
 - Standard enemy fire travels vertically downward without a telegraph.
+- Mutant Bat Brute: slow direct pursuit, 12-hit durability, per-hit upward knockback, split into four standard bats on defeat, and a short particle burst.
+- Brute encounters are authored from Stage 2 and become more frequent through Stage 5.
 
 Remaining:
 - Expand the enemy roster and distinct attack patterns.
