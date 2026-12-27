@@ -18,7 +18,7 @@ describe('BruteBehavior', () => {
     knockbackRemainingMs: 0
   };
 
-  it('requires exactly six hits to defeat the Brute', () => {
+  it('requires exactly BRUTE_MAX_HITS impacts to defeat the Brute', () => {
     let state = brute;
     for (let hit = 0; hit < BRUTE_MAX_HITS - 1; hit += 1) state = hitBrute(state);
     expect(isBruteDefeated(state)).toBe(false);
