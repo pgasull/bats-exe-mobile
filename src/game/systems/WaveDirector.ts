@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { WaveDefinition } from '../data/stages';
 
 export type EnemyMovement = 'formation' | 'diver';
+export type EnemyKind = 'standard' | 'brute';
 
 export interface EnemySpawn {
   x: number;
@@ -9,6 +10,7 @@ export interface EnemySpawn {
   speed: number;
   phase: number;
   movement: EnemyMovement;
+  kind: EnemyKind;
 }
 
 /** Turns authored wave data into spawn positions; campaign timing stays elsewhere. */
@@ -29,7 +31,8 @@ export class WaveDirector {
         y: -28 - rowOffset,
         speed: wave.baseSpeed + Phaser.Math.Between(-5, 5),
         phase,
-        movement: wave.diverSlots.includes(slot) ? 'diver' : 'formation'
+        movement: wave.diverSlots.includes(slot) ? 'diver' : 'formation',
+        kind: wave.bruteSlots?.includes(slot) ? 'brute' : 'standard'
       };
     });
   }
